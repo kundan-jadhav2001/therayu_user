@@ -12,11 +12,13 @@ class AppConstant {
       labelColor: const Color(primaryColor),
       unselectedLabelColor: const Color(0xFF475569),
       labelStyle: const TextStyle(
+        fontFamily: 'PoppinsRegular',
         fontSize: 14,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.06,
       ),
       unselectedLabelStyle: const TextStyle(
+        fontFamily: 'PoppinsRegular',
         fontSize: 14,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.06,
@@ -25,6 +27,9 @@ class AppConstant {
     appBarTheme: AppBarTheme(
       scrolledUnderElevation: 0,
       backgroundColor: const Color(0xFFFFFFFF),
+      iconTheme: const IconThemeData(
+        color: Color(primaryColor)
+      ),
     ),
     scaffoldBackgroundColor: const Color(0xFFFFFFFF),
   );

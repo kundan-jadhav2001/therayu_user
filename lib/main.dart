@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:therayu_user/pages/screens/instructor_profile_screen.dart';
-import 'package:therayu_user/pages/screens/yoga_main_components/course_details_screen.dart';
 import 'package:therayu_user/utils/constants.dart';
 import 'pages/screens/book_appointment_screen.dart';
 import 'pages/screens/bottom_nav_bar.dart';
 import 'pages/screens/splash_screen.dart';
+import 'pages/screens/yoga_main_components/course_details_screen.dart';
 import 'pages/screens/yoga_main_screen.dart';
 
 void main() {

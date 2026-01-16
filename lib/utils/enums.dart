@@ -3,7 +3,7 @@ enum CourseType { personal, group }
 enum CourseMode { online, offline }
 enum WeekDay { mon, tue, wed, thu, fri, sat, sun }
 enum ExerciseLevel { beginner, intermediate, advanced }
-
+enum Consultation { online, inPerson }
 
 extension CourseLevelX on CourseLevel {
   String get displayName {
@@ -49,6 +49,17 @@ extension ExerciseLevelX on ExerciseLevel {
         return 'Intermediate';
       case ExerciseLevel.advanced:
         return 'Advance';
+    }
+  }
+}
+
+extension ConsultatioinX on Consultation {
+  String get displayName {
+    switch (this) {
+      case Consultation.online:
+        return "Online";
+      case Consultation.inPerson:
+        return "In-Person";
     }
   }
 }
