@@ -1,0 +1,35 @@
+import 'package:flutter/material.dart';
+import 'package:therayu_user/components/cards/review_card.dart';
+import 'package:therayu_user/components/loading_state/loading_reviews_state.dart';
+import 'package:therayu_user/models/doctor_model.dart';
+import 'package:therayu_user/models/review_model.dart';
+
+class DoctorReviewScreen extends StatelessWidget {
+  final DoctorModel? doctor;
+  final bool isLoading;
+  const DoctorReviewScreen({super.key, this.doctor, this.isLoading = true});
+
+  @override
+  Widget build(BuildContext context) {
+    return isLoading
+        ? LoadingReviewsState()
+        : doctor == null
+        ? Center(child: Text("No Doctor Data!"))
+        : _buildReviewList(doctor!.reviews);
+  }
+
+  Widget _buildReviewList(List<ReviewModel> reviews) {
+    return ListView.builder(
+      shrinkWrap: true,
+      itemCount: reviews.length,
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      itemBuilder: (context, index) {
+        final review = reviews[index];
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 16.0),
+          child: ReviewCard(review: review),
+        );
+      },
+    );
+  }
+}
