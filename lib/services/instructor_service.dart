@@ -24,7 +24,7 @@ class InstructorService {
           'Yoga Alliance Certified',
         ],
         experiences:[],
-        isVerified: true,
+        isVerified: true, classes: [], educations: [], licenses: [],
       ),
 
       InstructorModel(
@@ -44,7 +44,7 @@ class InstructorService {
           'MPT (Orthopedics)',
         ],
         experiences: [],
-        isVerified: true,
+        isVerified: true, classes: [], educations: [], licenses: [],
       ),
 
       InstructorModel(
@@ -63,7 +63,7 @@ class InstructorService {
           'RYT 200',
         ],
         experiences: [],
-        isVerified: false,
+        isVerified: false, classes: [], educations: [], licenses: [],
       ),
 
       InstructorModel(
@@ -83,7 +83,7 @@ class InstructorService {
           'Sports Injury Specialist',
         ],
         experiences: [],
-        isVerified: true,
+        isVerified: true, classes: [], educations: [], licenses: [],
       ),
     ];
 

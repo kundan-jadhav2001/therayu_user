@@ -27,6 +27,7 @@ class ExperienceSection extends StatelessWidget {
           itemCount: experiences.length,
           physics: NeverScrollableScrollPhysics(),
           shrinkWrap: true,
+          padding: EdgeInsets.zero,
           itemBuilder: (context, index) {
             final experience = experiences[index];
             return Padding(

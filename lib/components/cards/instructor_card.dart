@@ -26,13 +26,8 @@ class InstructorCard extends StatelessWidget {
         }),
         onTap: () => Navigator.pushNamed(context, 'instructor_profile'),
         child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 12,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -59,9 +54,11 @@ class InstructorCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
+                  fontFamily: 'PoppinsRegular',
                   color: Color(primaryColor),
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
+                  letterSpacing: -0.32,
                 ),
               ),
             ],

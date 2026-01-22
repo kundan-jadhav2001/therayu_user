@@ -5,10 +5,9 @@ import 'package:therayu_user/blocs/instructor/instructor_bloc.dart';
 import 'package:therayu_user/blocs/instructor/instructor_event.dart';
 import 'package:therayu_user/blocs/instructor/instructor_state.dart';
 import 'package:therayu_user/utils/colors.dart';
-
-import 'instructor_profile_components/details_screen.dart';
-import 'instructor_profile_components/other_course_screen.dart';
-import 'instructor_profile_components/review_screen.dart';
+import 'instructor_profile_components/instructor_details_screen.dart';
+import 'instructor_profile_components/instructor_other_courses_screen.dart';
+import 'instructor_profile_components/instructor_reviews_screen.dart';
 
 class InstructorProfileScreen extends StatelessWidget {
   const InstructorProfileScreen({super.key});
@@ -16,81 +15,104 @@ class InstructorProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => InstructorBloc()..add(LoadInstructorDetails('1')),
-      child: Scaffold(
-        body: BlocBuilder<InstructorBloc, InstructorState>(
-          builder: (context, state) {
-            // Handle error state
-            if (state.error != null && !state.isProfileLoading) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.error_outline,
-                      size: 48,
-                      color: Colors.red,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(state.error!),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () {
-                        context.read<InstructorBloc>().add(
-                          LoadInstructorDetails('1'),
-                        );
-                      },
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
-              );
-            }
+      create: (_) => InstructorBloc()..add(LoadInstructor('1')),
+      child: BlocBuilder<InstructorBloc, InstructorState>(
+        builder: (context, state) {
+          final isLoading = state is InstructorLoading;
+          final instructor = state is InstructorLoaded
+              ? state.instructor
+              : null;
+          final courses = state is InstructorLoaded ? state.courses : null;
+          final reviews = state is InstructorLoaded ? state.reviews : null;
 
-            return DefaultTabController(
+          if (state is InstructorError) {
+            return Center(child: Text(state.message));
+          }
+
+          return Scaffold(
+            body: DefaultTabController(
               length: 3,
               child: Column(
                 children: [
-                  _buildProfileHeader(),
-                  _buildInstructorProfileComponent(),
+                  _buildInstructorProfileHeader(
+                    context: context,
+                    name: '${instructor?.firstName} ${instructor?.lastName}',
+                    id: instructor?.id,
+                    students: instructor?.totalStudents,
+                    experience: instructor?.experienceYears,
+                    rating: instructor?.rating,
+                    isLoading: isLoading,
+                  ),
                   const SizedBox(height: 8),
                   _buildTabBar(),
                   Expanded(
                     child: TabBarView(
                       children: [
-                        const DetailsScreen(),
-                        const OtherCourseScreen(),
-                        const ReviewScreen(),
+                        InstructorDetailsScreen(
+                          instructor: instructor,
+                          isLoading: isLoading,
+                        ),
+                        InstructorOtherCourseScreen(
+                          courses: courses,
+                          isLoading: isLoading,
+                        ),
+                        InstructorReviewsScreen(
+                          reviews: reviews,
+                          isLoading: isLoading,
+                        ),
                       ],
                     ),
                   ),
                 ],
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
-
-  Widget _buildProfileHeader() {
-    return BlocBuilder<InstructorBloc, InstructorState>(
-      buildWhen: (p, c) =>
-          p.instructor != c.instructor ||
-          p.isProfileLoading != c.isProfileLoading,
-      builder: (context, state) {
-        return SizedBox(
+  Widget _buildInstructorProfileHeader({
+    required BuildContext context,
+    required String? name,
+    required String? id,
+    required int? students,
+    required int? experience,
+    required double? rating,
+    bool isLoading = true,
+  }) {
+    return Column(
+      children: [
+        SizedBox(
           height: 288,
           width: double.infinity,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              // Background Image
-              Image.asset(
-                'assets/images/bhramari_image.png',
-                height: 216,
-                width: double.infinity,
-                fit: BoxFit.cover,
+              // Background Image + color
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: SizedBox(
+                  height: 216,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Image.asset(
+                          'assets/images/bhramari_image.png',
+                          height: 216,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      Positioned.fill(
+                        child: Container(
+                          color: const Color(activeColor).withAlpha(38),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
               // back button
               Positioned(
@@ -108,7 +130,7 @@ class InstructorProfileScreen extends StatelessWidget {
               Positioned(
                 top: 152,
                 left: 24,
-                child: state.isProfileLoading
+                child: isLoading
                     ? Container(
                         padding: const EdgeInsets.all(4),
                         decoration: const BoxDecoration(
@@ -123,7 +145,7 @@ class InstructorProfileScreen extends StatelessWidget {
                         ),
                       )
                     : Container(
-                        padding: const EdgeInsets.all(4),
+                        padding: const EdgeInsets.all(6),
                         decoration: const BoxDecoration(
                           color: Colors.white,
                           shape: BoxShape.circle,
@@ -145,7 +167,7 @@ class InstructorProfileScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Name + Verified Icon
-                    if (state.isProfileLoading || state.instructor == null)
+                    if (isLoading)
                       Container(
                         height: 20,
                         width: 120,
@@ -159,7 +181,7 @@ class InstructorProfileScreen extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            '${state.instructor!.firstName} ${state.instructor!.lastName}',
+                            name ?? "",
                             style: const TextStyle(
                               color: Color(primaryColor),
                               fontWeight: FontWeight.w700,
@@ -177,7 +199,7 @@ class InstructorProfileScreen extends StatelessWidget {
                       ),
                     const SizedBox(height: 4),
                     // ID
-                    if (state.isProfileLoading || state.instructor == null)
+                    if (isLoading)
                       Container(
                         height: 16,
                         width: 100,
@@ -188,7 +210,7 @@ class InstructorProfileScreen extends StatelessWidget {
                       )
                     else
                       Text(
-                        state.instructor!.id,
+                        id ?? "",
                         style: const TextStyle(
                           color: Color(0xFF605E5E),
                           fontWeight: FontWeight.w400,
@@ -201,8 +223,46 @@ class InstructorProfileScreen extends StatelessWidget {
               ),
             ],
           ),
-        );
-      },
+        ),
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(width: 1, color: const Color(0xFFD9D9D9)),
+          ),
+          child: IntrinsicHeight(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildComponentColumn(
+                  iconPath:
+                      "assets/icons/instructor_profile_icons/profile_filled.svg",
+                  title: "No.Student",
+                  subTitle: students?.toString() ?? "0",
+                  isLoading: isLoading,
+                ),
+                const VerticalDivider(color: Color(0xFFD9D9D9), width: 2),
+                _buildComponentColumn(
+                  iconPath:
+                      "assets/icons/instructor_profile_icons/briefcase_filled.svg",
+                  title: "${experience ?? 0} Years",
+                  subTitle: "Experience",
+                  isLoading: isLoading,
+                ),
+                const VerticalDivider(color: Color(0xFFD9D9D9), width: 2),
+                _buildComponentColumn(
+                  iconPath:
+                      "assets/icons/instructor_profile_icons/star_filled.svg",
+                  title: rating?.toStringAsFixed(1) ?? '0.0',
+                  subTitle: "Rating",
+                  isLoading: isLoading,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -217,69 +277,11 @@ class InstructorProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInstructorProfileComponent() {
-    return BlocBuilder<InstructorBloc, InstructorState>(
-      buildWhen: (p, c) =>
-          p.instructor != c.instructor ||
-          p.isProfileLoading != c.isProfileLoading,
-      builder: (context, state) {
-        return Container(
-          margin: const EdgeInsets.symmetric(horizontal: 24),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(width: 1, color: const Color(0xFFF1F1F1)),
-          ),
-          child: IntrinsicHeight(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildComponentColumn(
-                  iconPath:
-                      "assets/icons/instructor_profile_icons/profile_filled.svg",
-                  title: "No.Student",
-                  subTitle: state.isProfileLoading
-                      ? "---"
-                      : state.instructor?.totalStudents.toString() ?? "0",
-                  isLoading: state.isProfileLoading,
-                ),
-                const VerticalDivider(width: 1, color: Color(0xFFF1F1F1)),
-                _buildComponentColumn(
-                  iconPath:
-                      "assets/icons/instructor_profile_icons/briefcase_filled.svg",
-                  title: state.isProfileLoading
-                      ? "---"
-                      : "${state.instructor?.experienceYears ?? 0} Years",
-                  subTitle: "Experience",
-                  isLoading: state.isProfileLoading,
-                ),
-                const VerticalDivider(
-                  width: 1,
-                  thickness: 1,
-                  color: Color(0xFFF1F1F1),
-                ),
-                _buildComponentColumn(
-                  iconPath:
-                      "assets/icons/instructor_profile_icons/star_filled.svg",
-                  title: state.isProfileLoading
-                      ? "---"
-                      : state.instructor?.rating.toStringAsFixed(1) ?? "0.0",
-                  subTitle: "Rating",
-                  isLoading: state.isProfileLoading,
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   Widget _buildComponentColumn({
     required String iconPath,
     required String title,
     required String subTitle,
-    bool isLoading = false,
+    required bool isLoading,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,

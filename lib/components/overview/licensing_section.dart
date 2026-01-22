@@ -27,6 +27,7 @@ class LicensingSection extends StatelessWidget {
           itemCount: licenses.length,
           physics: NeverScrollableScrollPhysics(),
           shrinkWrap: true,
+          padding: EdgeInsets.zero,
           itemBuilder: (context, index) {
             final license = licenses[index];
             return Padding(

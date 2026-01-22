@@ -4,59 +4,35 @@ import 'package:therayu_user/models/instructor_model.dart';
 import 'package:therayu_user/models/review_model.dart';
 
 class InstructorState extends Equatable {
-  // Profile
-  final InstructorModel? instructor;
-  final bool isProfileLoading;
+  const InstructorState();
+  @override
+  List<Object?> get props => [];
+}
 
-  // Courses
+class InstructorInitial extends InstructorState {}
+
+class InstructorLoading extends InstructorState {}
+
+class InstructorLoaded extends InstructorState {
+  final InstructorModel instructor;
   final List<CourseModel> courses;
-  final bool isCoursesLoading;
-
-  // Reviews
   final List<ReviewModel> reviews;
-  final bool isReviewsLoading;
 
-  // Error
-  final String? error;
-
-  const InstructorState({
-    this.instructor,
-    this.courses = const [],
-    this.reviews = const [],
-    this.isProfileLoading = false,
-    this.isCoursesLoading = false,
-    this.isReviewsLoading = false,
-    this.error,
+  const InstructorLoaded({
+    required this.instructor,
+    required this.courses,
+    required this.reviews,
   });
 
-  InstructorState copyWith({
-    InstructorModel? instructor,
-    List<CourseModel>? courses,
-    List<ReviewModel>? reviews,
-    bool? isProfileLoading,
-    bool? isCoursesLoading,
-    bool? isReviewsLoading,
-    String? error,
-  }) {
-    return InstructorState(
-      instructor: instructor ?? this.instructor,
-      courses: courses ?? this.courses,
-      reviews: reviews ?? this.reviews,
-      isProfileLoading: isProfileLoading ?? this.isProfileLoading,
-      isCoursesLoading: isCoursesLoading ?? this.isCoursesLoading,
-      isReviewsLoading: isReviewsLoading ?? this.isReviewsLoading,
-      error: error,
-    );
-  }
+  @override
+  List<Object?> get props => [instructor, courses, reviews];
+}
+
+class InstructorError extends InstructorState {
+  final String message;
+
+  const InstructorError(this.message);
 
   @override
-  List<Object?> get props => [
-    instructor,
-    courses,
-    reviews,
-    isProfileLoading,
-    isCoursesLoading,
-    isReviewsLoading,
-    error,
-  ];
+  List<Object?> get props => [message];
 }

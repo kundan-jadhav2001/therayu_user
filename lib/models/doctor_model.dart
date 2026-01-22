@@ -17,7 +17,6 @@ class DoctorModel {
   final int noOfPatients;
   final int experienceInYear;
   final double rating;
-  final List<ReviewModel> reviews;
 
   // overview
   final List<ExperienceModel> experiences;
@@ -35,7 +34,6 @@ class DoctorModel {
     required this.noOfPatients,
     required this.experienceInYear,
     required this.rating,
-    required this.reviews,
     required this.experiences,
     required this.clinics,
     required this.educations,

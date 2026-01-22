@@ -27,6 +27,7 @@ class EducationSection extends StatelessWidget {
           itemCount: educations.length,
           physics: NeverScrollableScrollPhysics(),
           shrinkWrap: true,
+          padding: EdgeInsets.zero,
           itemBuilder: (context, index) {
             final education = educations[index];
             return Padding(
