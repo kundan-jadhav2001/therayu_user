@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:therayu_user/auth/login.dart';
+import 'package:therayu_user/auth/signup.dart';
 import 'package:therayu_user/pages/screens/instructor_profile_screen.dart';
 import 'package:therayu_user/utils/constants.dart';
 import 'pages/screens/book_appointment_screen.dart';
@@ -22,10 +23,11 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
       theme: AppConstant.themeData,
-      initialRoute: "login",
+      initialRoute: "signup",
       routes: {
         '/': (context) => const SplashScreen(),
         'login': (context) => const Login(),
+        'signup': (context) => const Signup(),
         'home': (context) => const BottomNavBar(),
         'yoga_main': (context) => const YogaMainScreen(),
         'instructor_profile': (context) => const InstructorProfileScreen(),

@@ -44,7 +44,12 @@ class _LoginState extends State<Login> {
           child: Column(
             children: [
               // top logo part
-              AuthHeader(),
+              Container(
+                padding: EdgeInsets.only(top: 90),
+                child: Image(
+                  image: AssetImage("assets/images/therayu_logo.png"),
+                ),
+              ),
 
               const SizedBox(height: 50),
 
@@ -204,11 +209,4 @@ class _LoginState extends State<Login> {
       ],
     );
   }
-}
-
-Widget AuthHeader() {
-  return Container(
-    padding: EdgeInsets.only(top: 90),
-    child: Image(image: AssetImage("assets/images/therayu_logo.png")),
-  );
 }
