@@ -5,17 +5,21 @@ import 'package:therayu_user/models/doctor_model.dart';
 import 'package:therayu_user/models/review_model.dart';
 
 class DoctorReviewScreen extends StatelessWidget {
-  final DoctorModel? doctor;
+  final List<ReviewModel>? reviews;
   final bool isLoading;
-  const DoctorReviewScreen({super.key, this.doctor, this.isLoading = true});
+  const DoctorReviewScreen({
+    super.key,
+    required this.reviews,
+    this.isLoading = true,
+  });
 
   @override
   Widget build(BuildContext context) {
     return isLoading
         ? LoadingReviewsState()
-        : doctor == null
+        : reviews == null
         ? Center(child: Text("No Doctor Data!"))
-        : _buildReviewList(doctor!.reviews);
+        : _buildReviewList(reviews!);
   }
 
   Widget _buildReviewList(List<ReviewModel> reviews) {

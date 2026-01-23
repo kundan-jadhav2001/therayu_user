@@ -6,10 +6,10 @@ abstract class InstructorEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class LoadInstructorDetails extends InstructorEvent {
+class LoadInstructor extends InstructorEvent {
   final String instructorId;
 
-  const LoadInstructorDetails(this.instructorId);
+  const LoadInstructor(this.instructorId);
 
   @override
   List<Object?> get props => [instructorId];
