@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
+import 'package:therayu_user/components/dialogs/cancel_appointment_dialog.dart';
+import 'package:therayu_user/models/schedule_model.dart';
 import 'package:therayu_user/utils/colors.dart';
+import 'package:therayu_user/utils/enums.dart';
 
 class ScheduleCard extends StatelessWidget {
-  const ScheduleCard({super.key});
+  final ScheduleModel schedule;
+
+  const ScheduleCard({super.key, required this.schedule});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-      margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(8),
@@ -36,24 +42,30 @@ class ScheduleCard extends StatelessWidget {
             children: [
               Row(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CircleAvatar(radius: 18),
                   const SizedBox(width: 8),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        "Complete Blood Count",
-                        style: const TextStyle(
-                          fontFamily: "PoppinsRegular",
-                          color: Color(primaryColor),
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: -0.32,
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.45,
+                        child: Text(
+                          schedule.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.fade,
+                          style: const TextStyle(
+                            fontFamily: "PoppinsRegular",
+                            color: Color(primaryColor),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: -0.32,
+                          ),
                         ),
                       ),
                       Text(
-                        "Therayu Labs",
+                        schedule.providerName,
                         style: const TextStyle(
                           fontFamily: "PoppinsRegular",
                           color: Color(0xFF5A5A5A),
@@ -71,13 +83,15 @@ class ScheduleCard extends StatelessWidget {
                 width: 76,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0AB41E).withAlpha(25),
+                  color: _getAppointmentStatusColor(
+                    schedule.status,
+                  ).withAlpha(25),
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: Text(
-                  "Confirmed",
-                  style: const TextStyle(
-                    color: Color(0xFF0AB41E),
+                  schedule.status.displayName,
+                  style: TextStyle(
+                    color: _getAppointmentStatusColor(schedule.status),
                     fontSize: 12,
                     fontWeight: FontWeight.w400,
                     letterSpacing: -0.32,
@@ -104,7 +118,7 @@ class ScheduleCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      "17 October",
+                      DateFormat('dd MMMM').format(schedule.scheduledAt),
                       style: const TextStyle(
                         color: Color(0xFF818686),
                         fontSize: 13,
@@ -128,7 +142,7 @@ class ScheduleCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      "10:25 AM",
+                      DateFormat('hh:mm a').format(schedule.scheduledAt),
                       style: const TextStyle(
                         color: Color(0xFF818686),
                         fontSize: 13,
@@ -142,7 +156,7 @@ class ScheduleCard extends StatelessWidget {
                 Row(
                   children: [
                     SvgPicture.asset(
-                      'assets/icons/home_check_outlined_icon.svg',
+                      _getAppointModeIconString(schedule.mode),
                       height: 16,
                       width: 16,
                       colorFilter: ColorFilter.mode(
@@ -152,7 +166,7 @@ class ScheduleCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      "Home Consult",
+                      schedule.mode.displayName,
                       style: const TextStyle(
                         color: Color(0xFF818686),
                         fontSize: 13,
@@ -220,7 +234,7 @@ class ScheduleCard extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(
                 child: FilledButton(
-                  onPressed: () {},
+                  onPressed: () => showCancelAppointmentDialog(context),
                   style: FilledButton.styleFrom(
                     foregroundColor: const Color(0xFFD32F2F),
                     backgroundColor: const Color(0xFFD32F2F).withAlpha(25),
@@ -247,5 +261,46 @@ class ScheduleCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void showCancelAppointmentDialog(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) => const CancelAppointmentDialog(
+        doctorName: 'Cris Doe',
+        appointmentDate: '1 May',
+        appointmentTime: '10:30 AM',
+      ),
+    ).then((result) {
+      if (result != null && result['cancelled'] == true) {
+        debugPrint('Appointment cancelled. Reason: ${result['reason']}');
+      }
+    });
+  }
+
+  String _getAppointModeIconString(AppointmentMode mode) {
+    switch (mode) {
+      case AppointmentMode.homeConsult:
+        return 'assets/icons/home_check_outlined_icon.svg';
+      case AppointmentMode.labVisit:
+        return 'assets/icons/home_check_outlined_icon.svg';
+      case AppointmentMode.videoConsult:
+        return 'assets/icons/video_calling_outlined_icon.svg';
+      case AppointmentMode.onlineGroup:
+        return 'assets/icons/video_calling_outlined_icon.svg';
+    }
+  }
+
+  Color _getAppointmentStatusColor(AppointmentStatus status) {
+    switch (status) {
+      case AppointmentStatus.confirmed:
+        return const Color(0xFF0AB41E);
+      case AppointmentStatus.reschedule:
+        return const Color(0xFFF9A825);
+      case AppointmentStatus.cancelled:
+        return const Color(0xFFD32F2F);
+    }
   }
 }

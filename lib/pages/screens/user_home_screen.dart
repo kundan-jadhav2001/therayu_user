@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:therayu_user/components/cards/schedule_card.dart';
 
 class UserHomeScreen extends StatelessWidget {
   const UserHomeScreen({super.key});
@@ -12,7 +11,6 @@ class UserHomeScreen extends StatelessWidget {
           child: Column(
             children: [
               Text("Home Screen"),
-              ScheduleCard(),
             ],
           ),
         ),

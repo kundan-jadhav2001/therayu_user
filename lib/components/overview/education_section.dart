@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:therayu_user/models/education_model.dart';
+import 'package:therayu_user/models/overview/education_model.dart';
 import 'package:therayu_user/utils/colors.dart';
 
 class EducationSection extends StatelessWidget {

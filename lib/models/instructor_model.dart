@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
-import 'package:therayu_user/models/education_model.dart';
-import 'package:therayu_user/models/experience_model.dart';
-import 'package:therayu_user/models/licensing_model.dart';
+import 'package:therayu_user/models/overview/education_model.dart';
+import 'package:therayu_user/models/overview/experience_model.dart';
+import 'package:therayu_user/models/overview/licensing_model.dart';
 import 'package:therayu_user/models/overview/class_model.dart';
 
 class InstructorModel extends Equatable {

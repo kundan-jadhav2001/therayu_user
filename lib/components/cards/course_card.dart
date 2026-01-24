@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:therayu_user/components/buttons/slidable_button.dart';
 import 'package:therayu_user/models/course_model.dart';
 import 'package:therayu_user/utils/colors.dart';
 import 'package:therayu_user/utils/enums.dart';

@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:therayu_user/blocs/doctor/doctor_event.dart';
 import 'package:therayu_user/blocs/doctor/doctor_state.dart';
-import 'package:therayu_user/models/clinic_model.dart';
+import 'package:therayu_user/models/overview/clinic_model.dart';
 import 'package:therayu_user/models/doctor_model.dart';
-import 'package:therayu_user/models/education_model.dart';
-import 'package:therayu_user/models/experience_model.dart';
-import 'package:therayu_user/models/licensing_model.dart';
+import 'package:therayu_user/models/overview/education_model.dart';
+import 'package:therayu_user/models/overview/experience_model.dart';
+import 'package:therayu_user/models/overview/licensing_model.dart';
 import 'package:therayu_user/models/review_model.dart';
 
 class DoctorBloc extends Bloc<DoctorEvent, DoctorState> {

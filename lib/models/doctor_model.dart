@@ -1,8 +1,7 @@
-import 'package:therayu_user/models/clinic_model.dart';
-import 'package:therayu_user/models/education_model.dart';
-import 'package:therayu_user/models/experience_model.dart';
-import 'package:therayu_user/models/licensing_model.dart';
-import 'package:therayu_user/models/review_model.dart';
+import 'package:therayu_user/models/overview/clinic_model.dart';
+import 'package:therayu_user/models/overview/education_model.dart';
+import 'package:therayu_user/models/overview/experience_model.dart';
+import 'package:therayu_user/models/overview/licensing_model.dart';
 
 class DoctorModel {
   // personal
