@@ -6,9 +6,7 @@ import 'package:therayu_user/components/buttons/slidable_button.dart';
 import 'package:therayu_user/components/cards/course_card.dart';
 import 'package:therayu_user/components/cards/recommended_course_card.dart';
 import 'package:therayu_user/models/course_model.dart';
-import 'package:therayu_user/models/course_schedule_model.dart';
 import 'package:therayu_user/utils/colors.dart';
-import 'package:therayu_user/utils/enums.dart';
 
 class ActiveCoursesScreen extends StatelessWidget {
   const ActiveCoursesScreen({super.key});

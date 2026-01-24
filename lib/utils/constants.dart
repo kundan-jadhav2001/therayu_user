@@ -23,6 +23,7 @@ class AppConstant {
         fontWeight: FontWeight.w600,
         letterSpacing: 0.06,
       ),
+      labelPadding: EdgeInsetsGeometry.zero,
     ),
     appBarTheme: AppBarTheme(
       scrolledUnderElevation: 0,

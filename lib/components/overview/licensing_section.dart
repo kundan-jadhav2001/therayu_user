@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:therayu_user/models/licensing_model.dart';
+import 'package:therayu_user/models/overview/licensing_model.dart';
 import 'package:therayu_user/utils/colors.dart';
 
 class LicensingSection extends StatelessWidget {
@@ -27,6 +27,7 @@ class LicensingSection extends StatelessWidget {
           itemCount: licenses.length,
           physics: NeverScrollableScrollPhysics(),
           shrinkWrap: true,
+          padding: EdgeInsets.zero,
           itemBuilder: (context, index) {
             final license = licenses[index];
             return Padding(

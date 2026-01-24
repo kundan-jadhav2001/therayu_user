@@ -145,7 +145,7 @@ class CourseDetailsDialog extends StatelessWidget {
           const SizedBox(height: 20),
           const Text(
             "Course Overview",
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'PoppinsRegular',
               fontSize: 16,
               fontWeight: FontWeight.w600,

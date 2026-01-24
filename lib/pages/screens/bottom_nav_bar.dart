@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:therayu_user/pages/screens/physio_ayurveda_screen.dart';
+import 'package:therayu_user/pages/screens/schedule_screen.dart';
 import 'package:therayu_user/pages/screens/user_home_screen.dart';
 import 'package:therayu_user/pages/screens/yoga_main_components/course_details_screen.dart';
 import 'package:therayu_user/pages/screens/yoga_main_screen.dart';
@@ -74,30 +75,20 @@ class _BottomNavBarState extends State<BottomNavBar> {
           }
         };
       case 2:
-      // return (settings) {
-      // switch (settings.name) {
-      //   case '/':
-      //     return MaterialPageRoute(
-      //       builder: (_) => const ExerciseLibraryPage(),
-      //       settings: settings,
-      //     );
-      //   case 'create_custom_exercise':
-      //     return MaterialPageRoute(
-      //       builder: (_) => const CreateCustomExercise(),
-      //       settings: settings,
-      //     );
-      //   case 'final_routine':
-      //     return MaterialPageRoute(
-      //       builder: (_) => const ExerciseFinalRoutine(),
-      //       settings: settings,
-      //     );
-      //   default:
-      //     return MaterialPageRoute(
-      //       builder: (_) => const ExerciseLibraryPage(),
-      //       settings: settings,
-      //     );
-      // }
-      // };
+      return (settings) {
+      switch (settings.name) {
+        case '/':
+          return MaterialPageRoute(
+            builder: (_) => const ScheduleScreen(),
+            settings: settings,
+          );
+        default:
+          return MaterialPageRoute(
+            builder: (_) => const ScheduleScreen(),
+            settings: settings,
+          );
+      }
+      };
       case 3:
         return (settings) {
           switch (settings.name) {

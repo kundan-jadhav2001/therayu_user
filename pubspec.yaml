@@ -14,6 +14,9 @@ dependencies:
   flutter_bloc: ^9.1.1
   equatable: ^2.0.7
   intl: ^0.20.2
+  connectivity_plus: ^7.0.0
+  flutter_secure_storage: ^10.0.0
+  http: ^1.6.0
 
 
 dev_dependencies:

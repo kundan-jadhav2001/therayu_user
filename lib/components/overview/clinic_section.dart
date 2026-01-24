@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:therayu_user/models/clinic_model.dart';
+import 'package:therayu_user/models/overview/clinic_model.dart';
 import 'package:therayu_user/utils/colors.dart';
 
 class ClinicSection extends StatelessWidget {
@@ -27,6 +27,7 @@ class ClinicSection extends StatelessWidget {
           itemCount: clinics.length,
           physics: NeverScrollableScrollPhysics(),
           shrinkWrap: true,
+          padding: EdgeInsets.zero,
           itemBuilder: (context, index) {
             final clinic = clinics[index];
             return Padding(
@@ -47,30 +48,33 @@ class ClinicSection extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        clinic.name,
-                        style: const TextStyle(
-                          color: Color(primaryColor),
-                          fontFamily: "PoppinsRegular",
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: -0.32,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          clinic.name,
+                          style: const TextStyle(
+                            color: Color(primaryColor),
+                            fontFamily: "PoppinsRegular",
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: -0.32,
+                          ),
                         ),
-                      ),
-                      Text(
-                        clinic.address,
-                        style: const TextStyle(
-                          color: Color(0xFF797373),
-                          fontFamily: "PoppinsRegular",
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          letterSpacing: -0.32,
+                        Text(
+                          clinic.address,
+                          maxLines: 5,
+                          style: const TextStyle(
+                            color: Color(0xFF797373),
+                            fontFamily: "PoppinsRegular",
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                            letterSpacing: -0.32,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),

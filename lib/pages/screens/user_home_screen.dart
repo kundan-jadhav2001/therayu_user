@@ -6,8 +6,14 @@ class UserHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Text("Home Screen"),
+      body: SafeArea(
+        child: Center(
+          child: Column(
+            children: [
+              Text("Home Screen"),
+            ],
+          ),
+        ),
       ),
     );
   }

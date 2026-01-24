@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:therayu_user/utils/colors.dart';
 
-class CommonTextField extends StatelessWidget {
+class CreditCardOptionTextField extends StatelessWidget {
   final String label;
   final String hintText;
   final TextEditingController? controller;
@@ -11,8 +11,9 @@ class CommonTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final void Function(String)? onChanged;
   final TextInputAction? inputAction;
+  final bool isRequired;
 
-  const CommonTextField({
+  const CreditCardOptionTextField({
     super.key,
     required this.label,
     required this.hintText,
@@ -23,6 +24,7 @@ class CommonTextField extends StatelessWidget {
     this.validator,
     this.onChanged,
     this.inputAction = TextInputAction.next,
+    this.isRequired = true,
   });
 
   @override
@@ -44,14 +46,13 @@ class CommonTextField extends StatelessWidget {
           controller: controller,
           keyboardType: keyboardType,
           obscureText: obscureText,
-          validator: validator,
           onChanged: onChanged,
           style: const TextStyle(
             fontFamily: 'PoppinsRegular',
             fontWeight: FontWeight.w400,
             fontSize: 14,
             color: Color(primaryColor),
-            letterSpacing: 0
+            letterSpacing: 0,
           ),
           textInputAction: inputAction,
           decoration: InputDecoration(
@@ -63,10 +64,7 @@ class CommonTextField extends StatelessWidget {
               color: Color(0xFF9E9E9E),
             ),
             suffixIcon: suffixIcon,
-            suffixIconConstraints: BoxConstraints(
-              maxWidth: 20,
-              maxHeight: 20,
-            ),
+            suffixIconConstraints: BoxConstraints(maxWidth: 20, maxHeight: 20),
             suffixIconColor: const Color(0xFF9E9E9E),
             filled: true,
             fillColor: Colors.white,
@@ -78,27 +76,31 @@ class CommonTextField extends StatelessWidget {
               borderSide: const BorderSide(
                 color: Color(primaryColor),
                 width: 1,
-              )
+              ),
             ),
             focusedBorder: UnderlineInputBorder(
-                borderSide: const BorderSide(
-                  color: Color(primaryColor),
-                  width: 1,
-                )
+              borderSide: const BorderSide(
+                color: Color(primaryColor),
+                width: 1,
+              ),
             ),
             errorBorder: UnderlineInputBorder(
-                borderSide: const BorderSide(
-                  color: Color(0xFFE33629),
-                  width: 1,
-                )
+              borderSide: const BorderSide(color: Color(0xFFE33629), width: 1),
             ),
             focusedErrorBorder: UnderlineInputBorder(
-                borderSide: const BorderSide(
-                  color: Color(0xFFE33629),
-                  width: 1,
-                )
+              borderSide: const BorderSide(color: Color(0xFFE33629), width: 1),
             ),
           ),
+          validator:
+              validator ??
+              (value) {
+                if (!isRequired) return null;
+                if (value?.isEmpty == true) {
+                  return 'required';
+                } else {
+                  return null;
+                }
+              },
         ),
       ],
     );

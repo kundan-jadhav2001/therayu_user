@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:therayu_user/auth/login.dart';
+import 'package:therayu_user/auth/signup.dart';
+import 'package:therayu_user/auth/verify_otp.dart';
 import 'package:therayu_user/pages/screens/instructor_profile_screen.dart';
 import 'package:therayu_user/utils/constants.dart';
+import 'blocs/schedule/schedule_bloc.dart';
+import 'blocs/schedule/schedule_event.dart';
 import 'pages/screens/book_appointment_screen.dart';
 import 'pages/screens/bottom_nav_bar.dart';
 import 'pages/screens/splash_screen.dart';
@@ -8,7 +14,14 @@ import 'pages/screens/yoga_main_components/course_details_screen.dart';
 import 'pages/screens/yoga_main_screen.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => ScheduleBloc()..add(LoadSchedule())),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -21,14 +34,17 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
       theme: AppConstant.themeData,
-      initialRoute: "home",
+      initialRoute: "login",
       routes: {
         '/': (context) => const SplashScreen(),
+        'login': (context) => const Login(),
+        'signup': (context) => const Signup(),
+        'verify_otp': (context) => const VerifyOtpScreen(),
         'home': (context) => const BottomNavBar(),
         'yoga_main': (context) => const YogaMainScreen(),
         'instructor_profile': (context) => const InstructorProfileScreen(),
         'course_details': (context) => const CourseDetailsScreen(),
-        'book_appointment': (context) => const BookAppointmentScreen()
+        'book_appointment': (context) => const BookAppointmentScreen(),
       },
     );
   }

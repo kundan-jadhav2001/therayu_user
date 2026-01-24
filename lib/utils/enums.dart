@@ -4,6 +4,8 @@ enum CourseMode { online, offline }
 enum WeekDay { mon, tue, wed, thu, fri, sat, sun }
 enum ExerciseLevel { beginner, intermediate, advanced }
 enum Consultation { online, inPerson }
+enum AppointmentMode { homeConsult, videoConsult, onlineGroup, labVisit }
+enum AppointmentStatus { confirmed, reschedule, cancelled }
 
 extension CourseLevelX on CourseLevel {
   String get displayName {
@@ -60,6 +62,34 @@ extension ConsultatioinX on Consultation {
         return "Online";
       case Consultation.inPerson:
         return "In-Person";
+    }
+  }
+}
+
+extension AppointmentModeX on AppointmentMode {
+  String get displayName {
+    switch (this) {
+      case AppointmentMode.labVisit:
+        return 'Lab Visit';
+      case AppointmentMode.homeConsult:
+        return 'Home Consult';
+      case AppointmentMode.onlineGroup:
+        return 'Online Group';
+      case AppointmentMode.videoConsult:
+        return 'Video Consult';
+    }
+  }
+}
+
+extension AppointmentStatusX on AppointmentStatus {
+  String get displayName {
+    switch (this) {
+      case AppointmentStatus.confirmed:
+        return 'Confirmed';
+      case AppointmentStatus.reschedule:
+        return 'Reschedule';
+      case AppointmentStatus.cancelled:
+        return 'Cancelled';
     }
   }
 }

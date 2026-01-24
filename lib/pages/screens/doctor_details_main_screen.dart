@@ -34,6 +34,7 @@ class DoctorDetailsMainScreen extends StatelessWidget {
           builder: (context, state) {
             final isLoading = state is DoctorLoading;
             final doctor = state is DoctorLoaded ? state.doctor : null;
+            final reviews = state is DoctorLoaded ? state.reviews : null;
 
             if (state is DoctorError) {
               return Center(child: Text(state.message));
@@ -60,7 +61,7 @@ class DoctorDetailsMainScreen extends StatelessWidget {
                           isLoading: isLoading,
                         ),
                         DoctorReviewScreen(
-                          doctor: doctor,
+                          reviews: reviews,
                           isLoading: isLoading,
                         ),
                       ],

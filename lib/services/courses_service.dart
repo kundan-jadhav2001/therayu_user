@@ -1,6 +1,5 @@
 import 'package:therayu_user/models/course_model.dart';
 import 'package:therayu_user/models/course_schedule_model.dart';
-import 'package:therayu_user/models/instructor_model.dart';
 import 'package:therayu_user/utils/enums.dart';
 
 class CoursesService {

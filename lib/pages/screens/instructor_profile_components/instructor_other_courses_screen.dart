@@ -9,24 +9,36 @@ import 'package:therayu_user/models/course_model.dart';
 import 'package:therayu_user/utils/colors.dart';
 import 'package:therayu_user/utils/enums.dart';
 
-class OtherCourseScreen extends StatefulWidget {
-  const OtherCourseScreen({super.key});
+class InstructorOtherCourseScreen extends StatefulWidget {
+  final List<CourseModel>? courses;
+  final bool isLoading;
+  const InstructorOtherCourseScreen({
+    super.key,
+    this.courses,
+    this.isLoading = true,
+  });
 
   @override
-  State<OtherCourseScreen> createState() => _OtherCourseScreenState();
+  State<InstructorOtherCourseScreen> createState() =>
+      _InstructorOtherCourseScreenState();
 }
 
-class _OtherCourseScreenState extends State<OtherCourseScreen> {
+class _InstructorOtherCourseScreenState
+    extends State<InstructorOtherCourseScreen> {
   CourseType _selectedType = CourseType.personal;
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<InstructorBloc, InstructorState>(
-      buildWhen: (p, c) =>
-          p.courses != c.courses ||
-          p.isCoursesLoading != c.isCoursesLoading ||
-          p.error != c.error,
       builder: (context, state) {
+        if (widget.isLoading) {
+          return _buildCoursesLoadingState();
+        }
+
+        if (!widget.isLoading && widget.courses == null) {
+          return Center(child: Text("No Data Found!"));
+        }
+
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16.0),
           child: Column(
@@ -34,37 +46,12 @@ class _OtherCourseScreenState extends State<OtherCourseScreen> {
             children: [
               _buildCategoryButtons(),
               const SizedBox(height: 16),
-              Expanded(child: _buildContent(state)),
+              Expanded(child: _buildCourseList(widget.courses!.where((e) => e.type == _selectedType).toList())),
             ],
           ),
         );
       },
     );
-  }
-
-  Widget _buildContent(InstructorState state) {
-    // Error State
-    if (state.error != null && !state.isCoursesLoading) {
-      return _buildErrorState(state.error!);
-    }
-
-    // Loading State
-    if (state.isCoursesLoading) {
-      return _buildLoadingState();
-    }
-
-    // Filter courses by selected type
-    final filteredCourses = state.courses
-        .where((course) => course.type == _selectedType)
-        .toList();
-
-    // Empty State
-    if (filteredCourses.isEmpty) {
-      return _buildEmptyState();
-    }
-
-    // Success State - Course List
-    return _buildCourseList(filteredCourses);
   }
 
   Widget _buildCourseList(List<CourseModel> courses) {
@@ -90,9 +77,10 @@ class _OtherCourseScreenState extends State<OtherCourseScreen> {
     );
   }
 
-  Widget _buildLoadingState() {
+  Widget _buildCoursesLoadingState() {
     return ListView.separated(
       itemCount: 3,
+      padding: EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) => _buildLoadingCard(),
     );
@@ -252,6 +240,6 @@ class _OtherCourseScreenState extends State<OtherCourseScreen> {
   }
 
   void _retryLoadCourses() {
-    context.read<InstructorBloc>().add(LoadInstructorDetails('1'));
+    context.read<InstructorBloc>().add(LoadInstructor('1'));
   }
 }

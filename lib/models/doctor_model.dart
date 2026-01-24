@@ -1,8 +1,7 @@
-import 'package:therayu_user/models/clinic_model.dart';
-import 'package:therayu_user/models/education_model.dart';
-import 'package:therayu_user/models/experience_model.dart';
-import 'package:therayu_user/models/licensing_model.dart';
-import 'package:therayu_user/models/review_model.dart';
+import 'package:therayu_user/models/overview/clinic_model.dart';
+import 'package:therayu_user/models/overview/education_model.dart';
+import 'package:therayu_user/models/overview/experience_model.dart';
+import 'package:therayu_user/models/overview/licensing_model.dart';
 
 class DoctorModel {
   // personal
@@ -17,7 +16,6 @@ class DoctorModel {
   final int noOfPatients;
   final int experienceInYear;
   final double rating;
-  final List<ReviewModel> reviews;
 
   // overview
   final List<ExperienceModel> experiences;
@@ -35,7 +33,6 @@ class DoctorModel {
     required this.noOfPatients,
     required this.experienceInYear,
     required this.rating,
-    required this.reviews,
     required this.experiences,
     required this.clinics,
     required this.educations,
