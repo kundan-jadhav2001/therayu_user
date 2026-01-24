@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:therayu_user/components/buttons/custom_button.dart';
 import 'package:therayu_user/components/mobile_input_field.dart';
+import 'package:therayu_user/auth/auth_apis.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -13,17 +14,55 @@ class Login extends StatefulWidget {
 class _LoginState extends State<Login> {
   final TextEditingController _phoneController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  final AuthApis _authApis = AuthApis();
+  bool _isLoading = false;
+
   @override
   void dispose() {
+    _phoneController.dispose();
     super.dispose();
   }
 
   void _signInWithGoogle() {
     debugPrint('Sign in with Google pressed');
+    // TODO: Implement Google Sign In
   }
 
   void _signInWithApple() {
     debugPrint('Sign in with Apple pressed');
+    // TODO: Implement Apple Sign In
+  }
+
+  void _handleGetOTP() async {
+    if (_formKey.currentState?.validate() ?? false) {
+      setState(() {
+        _isLoading = true;
+      });
+
+      await _authApis.requestOTP(
+        mobile: _phoneController.text,
+        purpose: "SIGNIN",
+        context: context,
+        onSuccess: () {
+          if (mounted) {
+            Navigator.pushNamed(
+              context,
+              'verify_otp',
+              arguments: {
+                'purpose': "SIGNIN",
+                'mobile': _phoneController.text,
+              },
+            );
+          }
+        },
+      );
+
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -34,25 +73,23 @@ class _LoginState extends State<Login> {
         child: Container(
           height: size.height,
           width: size.width,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             gradient: LinearGradient(
               colors: [Color(0xFF0A3547), Color(0xFF256D7C)],
               begin: Alignment.topLeft,
-              end: AlignmentGeometry.bottomRight,
+              end: Alignment.bottomRight,
             ),
           ),
           child: Column(
             children: [
               // top logo part
               Container(
-                padding: EdgeInsets.only(top: 90),
-                child: Image(
+                padding: const EdgeInsets.only(top: 90),
+                child: const Image(
                   image: AssetImage("assets/images/therayu_logo.png"),
                 ),
               ),
-
               const SizedBox(height: 50),
-
               Expanded(
                 child: Stack(
                   children: [
@@ -74,43 +111,37 @@ class _LoginState extends State<Login> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Text(
+                            const Text(
                               'Welcome Back to Therayu',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 24,
-                                height:
-                                    21 /
-                                    24, //height = Figma Line Height / Font Size
+                                height: 21 / 24,
                                 letterSpacing: -0.32,
                                 fontWeight: FontWeight.w600,
                                 color: Color(0xFF0A3547),
                               ),
                             ),
-                            Text(
+                            const Text(
                               'Your care, your schedule',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 16,
-                                height:
-                                    23 /
-                                    16, //height = Figma Line Height / Font Size
+                                height: 23 / 16,
                                 letterSpacing: -0.32,
                                 fontWeight: FontWeight.w400,
                                 color: Color(0xFF939393),
                               ),
                             ),
                             const SizedBox(height: 55),
-                            Text(
+                            const Text(
                               'Enter your phone number to continue as a patient',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 16,
-                                height:
-                                    23 /
-                                    16, //height = Figma Line Height / Font Size
+                                height: 23 / 16,
                                 letterSpacing: -0.32,
                                 fontWeight: FontWeight.w400,
                                 color: Color(0xFF939393),
@@ -122,30 +153,18 @@ class _LoginState extends State<Login> {
                             SizedBox(
                               width: 282,
                               height: 58,
-                              child: CustomButton(
-                                text: 'Get OTP',
-                                onPressed: () {
-                                  if (_formKey.currentState?.validate() ??
-                                      false) {
-                                    // AuthApis().requestOTP(
-                                    //   mobile: _phoneController.text,
-                                    //   purpose: "SIGNIN",
-                                    //   redirectTo: () => Navigator.pushNamed(
-                                    //     context,
-                                    //     'verify_otp',
-                                    //     arguments: {
-                                    //       'purpose': "SIGNIN",
-                                    //       'mobile': _phoneController.text,
-                                    //     },
-                                    //   ),
-                                    //   context: context,
-                                    // );
-                                  }
-                                },
-                              ),
+                              child: _isLoading
+                                  ? CustomButton(
+                                      text: 'Sending...',
+                                      onPressed: () {},
+                                    )
+                                  : CustomButton(
+                                      text: 'Get OTP',
+                                      onPressed: _handleGetOTP,
+                                    ),
                             ),
                             const SizedBox(height: 10),
-                            Text(
+                            const Text(
                               'or',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
@@ -158,13 +177,13 @@ class _LoginState extends State<Login> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text("Don't have an account?"),
+                                const Text("Don't have an account?"),
                                 const SizedBox(width: 10),
                                 InkWell(
                                   onTap: () {
                                     Navigator.pushNamed(context, "signup");
                                   },
-                                  child: Text(
+                                  child: const Text(
                                     "Signup",
                                     style: TextStyle(color: Colors.blueAccent),
                                   ),

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:therayu_user/components/buttons/custom_button.dart';
 import 'package:therayu_user/utils/colors.dart';
+import 'package:therayu_user/auth/auth_apis.dart';
 
 class VerifyOtpScreen extends StatefulWidget {
   const VerifyOtpScreen({super.key});
@@ -17,9 +18,12 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     6,
     (_) => TextEditingController(),
   );
+  final AuthApis _authApis = AuthApis();
 
   int secondsRemaining = 59;
-  Timer? _timer; // 1. Store the timer
+  Timer? _timer;
+  bool _isVerifying = false;
+  bool _isResending = false;
 
   @override
   void initState() {
@@ -28,12 +32,12 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   }
 
   void startTimer() {
-    Timer.periodic(const Duration(seconds: 1), (timer) {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (secondsRemaining == 0) {
         timer.cancel();
       } else {
         if (mounted) {
-          // 3. Check mounted
           setState(() {
             secondsRemaining--;
           });
@@ -44,11 +48,88 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
 
   @override
   void dispose() {
-    _timer?.cancel(); // 2. Cancel timer
+    _timer?.cancel();
     for (final controller in otpControllers) {
       controller.dispose();
     }
     super.dispose();
+  }
+
+  void _handleVerifyOTP(Map<String, dynamic>? args) async {
+    String otp = otpControllers.map((c) => c.text).join();
+    
+    if (otp.length < 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please enter valid OTP")),
+      );
+      return;
+    }
+
+    setState(() {
+      _isVerifying = true;
+    });
+
+    debugPrint(
+      "From verify otp page: phone number ${args?["mobile"]} and purpose ${args?["purpose"]}",
+    );
+
+    if (args?["purpose"] == "SIGNIN") {
+      debugPrint("Calling sign in API using mobile: ${args?["mobile"]} and otp: $otp");
+      
+      await _authApis.signIn(
+        mobile: args!["mobile"],
+        otp: otp,
+        context: context,
+      );
+    } else {
+      // Signup
+      debugPrint("Calling sign up API using mobile: ${args?["mobile"]} and otp: $otp");
+      
+      if (args?["mobile"] != null && args!["mobile"].toString().isNotEmpty) {
+        await _authApis.signUp(
+          mobile: args["mobile"],
+          otp: otp,
+          context: context,
+        );
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        _isVerifying = false;
+      });
+    }
+  }
+
+  void _handleResendOTP(Map<String, dynamic>? args) async {
+    setState(() {
+      _isResending = true;
+    });
+
+    await _authApis.requestOTP(
+      mobile: args!["mobile"],
+      purpose: args["purpose"],
+      context: context,
+      onSuccess: () {
+        if (mounted) {
+          setState(() {
+            secondsRemaining = 59;
+            _isResending = false;
+          });
+          startTimer();
+          // Clear OTP fields
+          for (var controller in otpControllers) {
+            controller.clear();
+          }
+        }
+      },
+    );
+
+    if (mounted) {
+      setState(() {
+        _isResending = false;
+      });
+    }
   }
 
   @override
@@ -56,24 +137,25 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     final Map<String, dynamic>? args =
         ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
     Size size = MediaQuery.sizeOf(context);
+    
     return Scaffold(
       body: SingleChildScrollView(
         child: Container(
           height: size.height,
           width: size.width,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             gradient: LinearGradient(
               colors: [Color(0xFF0A3547), Color(0xFF256D7C)],
               begin: Alignment.topLeft,
-              end: AlignmentGeometry.bottomRight,
+              end: Alignment.bottomRight,
             ),
           ),
           child: Column(
             children: [
               //header and logo
               Container(
-                padding: EdgeInsets.only(top: 90),
-                child: Image(
+                padding: const EdgeInsets.only(top: 90),
+                child: const Image(
                   image: AssetImage("assets/images/therayu_logo.png"),
                 ),
               ),
@@ -111,7 +193,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                         Text(
                           "We've sent a 6-digit code to +91 XXXXX ${args?["mobile"].substring(5, 10) ?? "67890"}",
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontWeight: FontWeight.w500,
                             fontSize: 16,
@@ -123,14 +205,11 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
 
                         GestureDetector(
                           onTap: () {
-                            //after click on button navigate to
                             Navigator.pushReplacementNamed(
                               context,
                               args?["purpose"] == 'SIGNIN' ? 'login' : 'signup',
                             );
                           },
-
-                          //change number for sending OTP
                           child: Container(
                             width: 167,
                             height: 45,
@@ -157,7 +236,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                           width: 383,
                           height: 64,
                           padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(color: Colors.transparent),
+                          decoration: const BoxDecoration(color: Colors.transparent),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: List.generate(6, (index) {
@@ -210,70 +289,20 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                           ),
                         ),
                         const SizedBox(height: 100),
+                        
                         //verify button
                         SizedBox(
                           width: 282,
                           height: 58,
-                          child: CustomButton(
-                            text: "Verify",
-                            onPressed: () async {
-                              String otp = "";
-                              for (var otpController in otpControllers) {
-                                otp += otpController.text;
-                              }
-                              if (otp.length < 6) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text("Please enter valid OTP"),
-                                  ),
-                                );
-                                return;
-                              }
-                              debugPrint(
-                                "From verify otp page : phone number ${args?["mobile"]} and purpose ${args?["purpose"]}",
-                              );
-                              if (args?["purpose"] == "SIGNIN") {
-                                debugPrint(
-                                  "Calling sign in api using mobile : ${args?["mobile"]} and otp : $otp",
-                                );
-                                // AuthApis().signIn(
-                                //   mobile: args?["mobile"],
-                                //   otp: otp,
-                                //   redirectTo: () => Navigator.pushNamedAndRemoveUntil(
-                                //     context,
-                                //     '/',
-                                //     (Route<dynamic> route) => false,
-                                //   ),
-                                //   context: context,
-                                // );
-                              }
-                              // Signup
-                              else {
-                                // String? role = await FlutterSecureStorage().read(
-                                //   key: "role",
-                                // );
-                                // if (args?["mobile"] != null &&
-                                //     (args?["mobile"].toString().isNotEmpty ??
-                                //         false) &&
-                                //     role != null) {
-                                //   AuthApis().signUp(
-                                //     mobile: args!["mobile"],
-                                //     email: "",
-                                //     otp: otp,
-                                //     redirectTo: () =>
-                                //         Navigator.pushNamedAndRemoveUntil(
-                                //           context,
-                                //           role.toUpperCase() == "DOCTOR"
-                                //               ? 'onboarding'
-                                //               : "yoga_onboarding",
-                                //           (Route<dynamic> route) => false,
-                                //         ),
-                                //     context: context,
-                                //   );
-                                // }
-                              }
-                            },
-                          ),
+                          child: _isVerifying
+                              ? CustomButton(
+                                  text: "Verifying...",
+                                  onPressed: () {},
+                                )
+                              : CustomButton(
+                                  text: "Verify",
+                                  onPressed: () => _handleVerifyOTP(args),
+                                ),
                         ),
 
                         const SizedBox(height: 30),
@@ -297,17 +326,23 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                                         color: Color(0xFF0A3547),
                                       ),
                                     ),
+                                    const TextSpan(text: 's'),
                                   ],
                                 ),
                               )
                             : TextButton(
-                                onPressed: () {
-                                  setState(() {
-                                    secondsRemaining = 59;
-                                    startTimer();
-                                  });
-                                },
-                                child: Text("Resend OTP"),
+                                onPressed: _isResending 
+                                    ? () {} 
+                                    : () => _handleResendOTP(args),
+                                child: Text(
+                                  _isResending ? "Sending..." : "Resend OTP",
+                                  style: const TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 16,
+                                    color: Color(primaryColor),
+                                  ),
+                                ),
                               ),
                       ],
                     ),
