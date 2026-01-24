@@ -210,7 +210,7 @@ class ScheduleCard extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(
                 child: FilledButton(
-                  onPressed: () {},
+                  onPressed: () => showRescheduleAppointmentDialog(context),
                   style: FilledButton.styleFrom(
                     foregroundColor: const Color(secondaryColor),
                     backgroundColor: const Color(secondaryColor).withAlpha(25),
@@ -276,7 +276,7 @@ class ScheduleCard extends StatelessWidget {
       ),
     ).then((result) {
       if (result != null && result['cancelled'] == true) {
-        debugPrint('Appointment rescheduled. Reason: ${result['reason']}');
+        debugPrint('Appointment canceled. Reason: ${result['reason']}');
       }
     });
   }

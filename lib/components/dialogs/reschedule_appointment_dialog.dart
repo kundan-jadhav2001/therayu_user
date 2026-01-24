@@ -97,7 +97,7 @@ class _RescheduleAppointmentDialogState extends State<RescheduleAppointmentDialo
 
                     // Subtitle
                     Text(
-                      'Are you sure you want to cancel this appointment\nwith ${widget.doctorName} on ${widget.appointmentDate} at ${widget.appointmentTime}?',
+                      'Are you sure you want to reschedule this appointment with ${widget.doctorName} on ${widget.appointmentDate} at ${widget.appointmentTime}?',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: Color(0xFF939393),
@@ -112,7 +112,7 @@ class _RescheduleAppointmentDialogState extends State<RescheduleAppointmentDialo
                     TextField(
                       controller: _reasonController,
                       decoration: InputDecoration(
-                        hintText: 'Reason for cancellation (optional)',
+                        hintText: 'Reason for rescheduling (optional)',
                         hintStyle: const TextStyle(
                           color: Color(0xFF939393),
                           fontSize: 16,
@@ -155,7 +155,7 @@ class _RescheduleAppointmentDialogState extends State<RescheduleAppointmentDialo
                       child: FilledButton(
                         onPressed: () {
                           Navigator.of(context).pop({
-                            'cancelled': true,
+                            'rescheduled': true,
                             'reason': _reasonController.text,
                           });
                         },
