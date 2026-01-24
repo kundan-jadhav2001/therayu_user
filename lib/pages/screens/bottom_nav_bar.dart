@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:therayu_user/pages/screens/physio_ayurveda_screen.dart';
 import 'package:therayu_user/pages/screens/schedule_screen.dart';
 import 'package:therayu_user/pages/screens/user_home_screen.dart';
 import 'package:therayu_user/pages/screens/yoga_main_components/course_details_screen.dart';
@@ -50,7 +51,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
         );
       case 1:
         return (settings) {
-          switch(settings.name) {
+          switch (settings.name) {
             case '/':
               return MaterialPageRoute(
                 builder: (_) => const YogaMainScreen(),
@@ -90,7 +91,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
       };
       case 3:
         return (settings) {
-          switch(settings.name) {
+          switch (settings.name) {
             case '/':
               return MaterialPageRoute(
                 builder: (_) => const DoctorDetailsMainScreen(),
@@ -99,6 +100,21 @@ class _BottomNavBarState extends State<BottomNavBar> {
             default:
               return MaterialPageRoute(
                 builder: (_) => const DoctorDetailsMainScreen(),
+                settings: settings,
+              );
+          }
+        };
+      case 4:
+        return (settings) {
+          switch (settings.name) {
+            case '/':
+              return MaterialPageRoute(
+                builder: (_) => const PhysioAyurvedaScreen(),
+                settings: settings,
+              );
+            default:
+              return MaterialPageRoute(
+                builder: (_) => const PhysioAyurvedaScreen(),
                 settings: settings,
               );
           }
