@@ -1,378 +1,476 @@
-// import 'dart:convert';
+import 'dart:convert';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
 
-// import 'package:connectivity_plus/connectivity_plus.dart';
-// import 'package:flutter/material.dart';
-// import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-// import 'package:http/http.dart' as http;
+class AuthApis {  
+  // android emulator localhost
+  final baseUrl = 'http://10.0.2.2:8081/admin/auth';
+  
+  final FlutterSecureStorage storage = const FlutterSecureStorage();
+  final Duration requestTimeoutDuration = const Duration(seconds: 10); 
 
-// class AuthApis {
-//   final baseUrl = 'http://10.0.2.2:8081/admin/auth';
-//   FlutterSecureStorage storage = const FlutterSecureStorage();
-//   final Duration requestTimeoutDuration = const Duration(seconds: 5);
+  // Default role 
+  final String defaultRole = "PATIENT"; // PATIENT, DOCTOR, INSTRUCTOR
 
-//   roleIsNotSet({required BuildContext context}) {
-//     ScaffoldMessenger.of(context).showSnackBar(
-//       const SnackBar(
-//         content: Text(
-//           "Role is not set please select the role or restart the app",
-//         ),
-//       ),
-//     );
-//   }
+  // Check internet connectivity
+  Future<bool> isConnectedToInternet({required BuildContext context}) async {
+    final connectivityResult = await Connectivity().checkConnectivity();
+    if (connectivityResult.contains(ConnectivityResult.none)) {
+      debugPrint('No internet connection');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("No internet connection")),
+        );
+      }
+      return false;
+    }
+    debugPrint('Connected to internet');
+    return true;
+  }
 
-//   Future<bool> isConnectedToInternet({required BuildContext context}) async {
-//     final connectivityResult = await (Connectivity().checkConnectivity());
-//     if (connectivityResult.contains(ConnectivityResult.none)) {
-//       // No internet connection
-//       debugPrint('No internet connection');
-//       ScaffoldMessenger.of(
-//         context,
-//       ).showSnackBar(const SnackBar(content: Text("No internet connection")));
-//       return false;
-//     } else {
-//       // Connected to internet (e.g., Wi-Fi, mobile)
-//       debugPrint('Connected to internet');
-//       return true;
-//     }
-//   }
+  // Request OTP
+  Future<void> requestOTP({
+    required String mobile,
+    required String purpose,
+    required BuildContext context,
+    required VoidCallback onSuccess,
+  }) async {
+    if (!await isConnectedToInternet(context: context)) return;
 
-//   void signUp({
-//     required String mobile,
-//     required String email,
-//     required String otp,
-//     required Future<Object?> Function() redirectTo,
-//     required BuildContext context,
-//   }) async {
-//     String? role = await storage.read(key: 'role');
-//     if (role == null) {
-//       roleIsNotSet(context: context);
-//     } else {
-//       // The body data
-//       final Map<String, String> body = {
-//         "mobile": mobile,
-//         "email": email,
-//         "otp": otp,
-//         "role": role,
-//       };
-//       // Encode the body to JSON
-//       final jsonBody = json.encode(body);
+    // Get role from storage or use default
+    String? role = await storage.read(key: 'role') ?? defaultRole;
 
-//       debugPrint("Calling $baseUrl/signup with json encoded body : $jsonBody");
+    final Map<String, String> body = {
+      "mobile": mobile,
+      "purpose": purpose.toUpperCase(), // SIGNIN or SIGNUP
+      "role": role.toUpperCase(),
+    };
 
-//       if (await isConnectedToInternet(context: context)) {
-//         // Make the POST request
-//         final http.Response response = await http
-//             .post(
-//               Uri.parse('$baseUrl/signup'),
-//               headers: {'Content-Type': 'application/json'},
-//               body: jsonBody,
-//             )
-//             .timeout(
-//               requestTimeoutDuration,
-//               onTimeout: () {
-//                 return http.Response(
-//                   'Request timed out after ${requestTimeoutDuration.inSeconds} seconds',
-//                   408,
-//                 );
-//               },
-//             );
-//         debugPrint(
-//           "Response : ${response.statusCode} : ${response.body.toString()}",
-//         );
-//         helperMethod(
-//           response: response,
-//           context: context,
-//           message: Text(
-//             response.statusCode == 200
-//                 ? "User Registered"
-//                 : response.body.toString(),
-//           ),
-//         );
-//         if (response.statusCode == 200) {
-//           storage.write(
-//             key: 'accessToken',
-//             value: json.decode(response.body)['accessToken'],
-//           );
-//           storage.write(
-//             key: 'expiresIn',
-//             value: DateTime.now()
-//                 .add(Duration(seconds: json.decode(response.body)['expiresIn']))
-//                 .toIso8601String(),
-//           );
-//           storage.write(
-//             key: 'refreshToken',
-//             value: json.decode(response.body)['refreshToken'],
-//           );
-//           // Calling Navigator
-//           await redirectTo();
-//         }
-//       }
-//     }
-//   }
+    final jsonBody = json.encode(body);
+    debugPrint("---Calling $baseUrl/request-otp");
+    debugPrint("---Request body: $jsonBody");
 
-//   void signIn({
-//     required String mobile,
-//     required String otp,
-//     required Future<Object?> Function() redirectTo,
-//     required BuildContext context,
-//   }) async {
-//     String? role = await storage.read(key: 'role');
-//     if (role == null) {
-//       roleIsNotSet(context: context);
-//     } else {
-//       // The body data
-//       final Map<String, String> body = {
-//         "mobile": mobile,
-//         "otp": otp,
-//         "role": role,
-//       };
-//       // Encode the body to JSON
-//       final jsonBody = json.encode(body);
+    try {
+      final http.Response response = await http
+          .post(
+            Uri.parse('$baseUrl/request-otp'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonBody,
+          )
+          .timeout(
+            requestTimeoutDuration,
+            onTimeout: () => http.Response(
+              'Request timed out after ${requestTimeoutDuration.inSeconds} seconds',
+              408,
+            ),
+          );
 
-//       debugPrint("Calling $baseUrl/signin with json encoded body : $jsonBody");
+      debugPrint("---Response: ${response.statusCode}");
+      debugPrint("---Response body: ${response.body}");
 
-//       if (await isConnectedToInternet(context: context)) {
-//         // Make the POST request
-//         final http.Response response = await http
-//             .post(
-//               Uri.parse('$baseUrl/signin'),
-//               headers: {'Content-Type': 'application/json'},
-//               body: jsonBody,
-//             )
-//             .timeout(
-//               requestTimeoutDuration,
-//               onTimeout: () {
-//                 return http.Response(
-//                   'Request timed out after ${requestTimeoutDuration.inSeconds} seconds',
-//                   408,
-//                 );
-//               },
-//             );
+      if (!context.mounted) return;
 
-//         debugPrint(
-//           "Response : ${response.statusCode} : ${response.body.toString()}",
-//         );
-//         helperMethod(
-//           response: response,
-//           context: context,
-//           message: Text(
-//             response.statusCode == 200
-//                 ? "Login successful"
-//                 : response.body.toString(),
-//           ),
-//         );
-//         if (response.statusCode == 200) {
-//           final decodedBody = json.decode(response.body);
+      if (response.statusCode == 200) {
+        _showSnackBar(
+          context: context,
+          message: "OTP sent successfully! Use: 123456 (Test OTP)",
+          isSuccess: true,
+        );
+        onSuccess();
+      } else {
+        // Parse error message from backend
+        String errorMessage = "Failed to send OTP";
+        try {
+          final errorBody = response.body;
+          if (errorBody.isNotEmpty) {
+            errorMessage = errorBody;
+          }
+        } catch (e) {
+          debugPrint("Error parsing error response: $e");
+        }
+        
+        _showSnackBar(
+          context: context,
+          message: errorMessage,
+          isSuccess: false,
+        );
+      }
+    } catch (e) {
+      debugPrint("---Error requesting OTP: $e");
+      if (context.mounted) {
+        _showSnackBar(
+          context: context,
+          message: "Network error. Please check your connection.",
+          isSuccess: false,
+        );
+      }
+    }
+  }
 
-//           storage.write(key: 'accessToken', value: decodedBody['accessToken']);
-//           storage.write(
-//             key: 'expiresIn',
-//             value: DateTime.now()
-//                 .add(Duration(seconds: decodedBody['expiresIn']))
-//                 .toIso8601String(),
-//           );
-//           storage.write(
-//             key: 'refreshToken',
-//             value: decodedBody['refreshToken'],
-//           );
-//           String? accessToken = await storage.read(key: "accessToken");
-//           int statusCode = 0;
-//           if (accessToken != null) {
-//             statusCode = await requestDoctorId(accessToken: accessToken);
-//           }
-//           if (statusCode != 200) {
-//             if ((await storage.read(key: "role"))?.toUpperCase() == "DOCTOR") {
-//               Navigator.pushNamedAndRemoveUntil(
-//                 context,
-//                 "update_doctor_profile",
-//                 (Route<dynamic> route) => false,
-//               );
-//             } else if ((await storage.read(key: "role"))?.toUpperCase() ==
-//                 "INSTRUCTOR") {
-//               Navigator.pushNamedAndRemoveUntil(
-//                 context,
-//                 "update_yoga_profile",
-//                 (Route<dynamic> route) => false,
-//               );
-//             }
-//           } else {
-//             // Calling Navigator
-//             await redirectTo();
-//           }
-//         }
-//       }
-//     }
-//   }
+  // Sign Up
+  Future<void> signUp({
+    required String mobile,
+    required String otp,
+    required BuildContext context,
+    String email = "",
+  }) async {
+    if (!await isConnectedToInternet(context: context)) return;
 
-//   void requestOTP({
-//     required String mobile,
-//     required String purpose,
-//     required Future<Object?> Function() redirectTo,
-//     required BuildContext context,
-//   }) async {
-//     String? role = await storage.read(key: 'role');
-//     if (role == null) {
-//       roleIsNotSet(context: context);
-//     } else {
-//       // The body data
-//       final Map<String, String> body = {
-//         "mobile": mobile,
-//         "purpose": purpose,
-//         "role": role,
-//       };
-//       // Encode the body to JSON
-//       final jsonBody = json.encode(body);
+    // Get role from storage or use default
+    String? role = await storage.read(key: 'role') ?? defaultRole;
 
-//       debugPrint(
-//         "Calling $baseUrl/request-otp with json encoded body : $jsonBody",
-//       );
+    final Map<String, String> body = {
+      "mobile": mobile,
+      "email": email,
+      "otp": otp,
+      "role": role.toUpperCase(),
+    };
 
-//       if (await isConnectedToInternet(context: context)) {
-//         // Make the POST request
-//         final http.Response response = await http
-//             .post(
-//               Uri.parse('$baseUrl/request-otp'),
-//               headers: {'Content-Type': 'application/json'},
-//               body: jsonBody,
-//             )
-//             .timeout(
-//               requestTimeoutDuration,
-//               onTimeout: () {
-//                 return http.Response(
-//                   'Request timed out after ${requestTimeoutDuration.inSeconds} seconds',
-//                   408,
-//                 );
-//               },
-//             );
-//         debugPrint(
-//           "Response : ${response.statusCode} : ${response.body.toString()}",
-//         );
+    final jsonBody = json.encode(body);
+    debugPrint("---Calling $baseUrl/signup");
+    debugPrint("---Request body: $jsonBody");
 
-//         helperMethod(
-//           response: response,
-//           context: context,
-//           message: Text(response.body.toString()),
-//         );
-//         if (response.statusCode == 200) {
-//           // Calling Navigator
-//           await redirectTo();
-//         }
-//       }
-//     }
-//   }
+    try {
+      final http.Response response = await http
+          .post(
+            Uri.parse('$baseUrl/signup'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonBody,
+          )
+          .timeout(
+            requestTimeoutDuration,
+            onTimeout: () => http.Response(
+              'Request timed out after ${requestTimeoutDuration.inSeconds} seconds',
+              408,
+            ),
+          );
 
-//   Future<int> getNewAccessToken({required BuildContext context}) async {
-//     String? refreshToken = await storage.read(key: 'refreshToken');
-//     if (refreshToken != null) {
-//       // The body data
-//       final Map<String, String> body = {"refreshToken": refreshToken};
-//       // Encode the body to JSON
-//       final jsonBody = json.encode(body);
+      debugPrint("📥 Response: ${response.statusCode}");
+      debugPrint("📄 Response body: ${response.body}");
 
-//       debugPrint("Calling $baseUrl/refresh with json encoded body : $jsonBody");
+      if (!context.mounted) return;
 
-//       if (await isConnectedToInternet(context: context)) {
-//         // Make the POST request
-//         final http.Response response = await http
-//             .post(
-//               Uri.parse('$baseUrl/refresh'),
-//               headers: {'Content-Type': 'application/json'},
-//               body: jsonBody,
-//             )
-//             .timeout(
-//               requestTimeoutDuration,
-//               onTimeout: () {
-//                 return http.Response(
-//                   'Request timed out after ${requestTimeoutDuration.inSeconds} seconds',
-//                   408,
-//                 );
-//               },
-//             );
-//         debugPrint(
-//           "Response : ${response.statusCode} : ${response.body.toString()}",
-//         );
-//         helperMethod(
-//           response: response,
-//           context: context,
-//           message: Text(
-//             response.statusCode == 200
-//                 ? "Got new access token"
-//                 : response.body.toString(),
-//           ),
-//         );
-//         if (response.statusCode == 200) {
-//           storage.write(
-//             key: 'accessToken',
-//             value: json.decode(response.body)['accessToken'],
-//           );
-//           storage.write(
-//             key: 'expiresIn',
-//             value: DateTime.now()
-//                 .add(Duration(seconds: json.decode(response.body)['expiresIn']))
-//                 .toIso8601String(),
-//           );
-//           storage.write(
-//             key: 'refreshToken',
-//             value: json.decode(response.body)['refreshToken'],
-//           );
-//         } else if (response.statusCode == 400) {
-//           storage.deleteAll();
-//           Navigator.pushNamed(context, "/");
-//         }
-//         return response.statusCode;
-//       }
-//     }
-//     return 500;
-//   }
+      if (response.statusCode == 200) {
+        final decodedBody = json.decode(response.body);
+        
+        await storage.write(
+          key: 'accessToken',
+          value: decodedBody['accessToken'],
+        );
 
-//   helperMethod({
-//     required http.Response response,
-//     required BuildContext context,
-//     required Widget message,
-//   }) {
-//     if (response.statusCode == 200) {
-//       // Calling Navigator
-//       ScaffoldMessenger.of(context).showSnackBar(
-//         SnackBar(
-//           content: message,
-//           backgroundColor: Colors.green[200],
-//           duration: Duration(seconds: 2),
-//         ),
-//       );
-//     } else {
-//       ScaffoldMessenger.of(context).showSnackBar(
-//         SnackBar(content: message, backgroundColor: Colors.red[300]),
-//       );
-//     }
-//   }
+        await storage.write(
+          key: 'expiresIn',
+          value: DateTime.now()
+              .add(Duration(seconds: decodedBody['expiresIn'] ?? 3600))
+              .toIso8601String(),
+        );
+        await storage.write(
+          key: 'refreshToken',
+          value: decodedBody['refreshToken'],
+        );
+        await storage.write(
+          key: 'role',
+          value: decodedBody['role'] ?? role,
+        );
+        await storage.write(key: 'mobile', value: mobile);
 
-//   Future<int> requestDoctorId({required String accessToken}) async {
-//     final http.Response drIdResponse = await http
-//         .get(
-//           Uri.parse(
-//             '${baseUrl.substring(0, (baseUrl.length - 5))}/user/get_id',
-//           ),
-//           headers: {
-//             'Content-Type': 'application/json',
-//             'Authorization': 'Bearer $accessToken',
-//           },
-//         )
-//         .timeout(
-//           requestTimeoutDuration,
-//           onTimeout: () {
-//             return http.Response(
-//               'Request timed out after ${requestTimeoutDuration.inSeconds} seconds',
-//               408,
-//             );
-//           },
-//         );
+        _showSnackBar(
+          context: context,
+          message: "Registration successful! Please login.",
+          isSuccess: true,
+        );
 
-//     print(
-//       "auth apis for dr id : ${drIdResponse.statusCode} ${drIdResponse.body}",
-//     );
-//     if (drIdResponse.statusCode == 200) {
-//       storage.write(key: "doctorId", value: drIdResponse.body);
-//     }
-//     return drIdResponse.statusCode;
-//   }
-// }
+        // Redirect to login page
+        await Future.delayed(const Duration(seconds: 1));
+        if (context.mounted) {
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            'login',
+            (Route<dynamic> route) => false,
+          );
+        }
+      } else {
+        // Parse error message from backend
+        String errorMessage = "Registration failed";
+        try {
+          final errorBody = response.body;
+          if (errorBody.isNotEmpty) {
+            errorMessage = errorBody;
+          }
+        } catch (e) {
+          debugPrint("Error parsing error response: $e");
+        }
+        
+        _showSnackBar(
+          context: context,
+          message: errorMessage,
+          isSuccess: false,
+        );
+      }
+    } catch (e) {
+      debugPrint("---Error during signup: $e");
+      if (context.mounted) {
+        _showSnackBar(
+          context: context,
+          message: "Network error. Please try again.",
+          isSuccess: false,
+        );
+      }
+    }
+  }
+
+  // Sign In
+  Future<void> signIn({
+    required String mobile,
+    required String otp,
+    required BuildContext context,
+  }) async {
+    if (!await isConnectedToInternet(context: context)) return;
+
+    // Get role from storage or use default
+    String? role = await storage.read(key: 'role') ?? defaultRole;
+
+    final Map<String, String> body = {
+      "mobile": mobile,
+      "otp": otp,
+      "role": role.toUpperCase(),
+    };
+
+    final jsonBody = json.encode(body);
+    debugPrint("---Calling $baseUrl/signin");
+    debugPrint("---Request body: $jsonBody");
+
+    try {
+      final http.Response response = await http
+          .post(
+            Uri.parse('$baseUrl/signin'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonBody,
+          )
+          .timeout(
+            requestTimeoutDuration,
+            onTimeout: () => http.Response(
+              'Request timed out after ${requestTimeoutDuration.inSeconds} seconds',
+              408,
+            ),
+          );
+
+      debugPrint("---Response: ${response.statusCode}");
+      debugPrint("---Response body: ${response.body}");
+
+      if (!context.mounted) return;
+
+      if (response.statusCode == 200) {
+        final decodedBody = json.decode(response.body);
+
+        // Store tokens based on your backend's AuthResponse structure
+        await storage.write(
+          key: 'accessToken',
+          value: decodedBody['accessToken'],
+        );
+        await storage.write(
+          key: 'expiresIn',
+          value: DateTime.now()
+              .add(Duration(seconds: decodedBody['expiresIn'] ?? 3600))
+              .toIso8601String(),
+        );
+        await storage.write(
+          key: 'refreshToken',
+          value: decodedBody['refreshToken'],
+        );
+        await storage.write(
+          key: 'role',
+          value: decodedBody['role'] ?? role,
+        );
+        await storage.write(key: 'mobile', value: mobile);
+
+        _showSnackBar(
+          context: context,
+          message: "✅ Login successful!",
+          isSuccess: true,
+        );
+
+        // Redirect to home page
+        await Future.delayed(const Duration(seconds: 1));
+        if (context.mounted) {
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            'home',
+            (Route<dynamic> route) => false,
+          );
+        }
+      } else {
+        // Parse error message from backend
+        String errorMessage = "Login failed";
+        try {
+          final errorBody = response.body;
+          if (errorBody.isNotEmpty) {
+            errorMessage = errorBody;
+          }
+        } catch (e) {
+          debugPrint("Error parsing error response: $e");
+        }
+        
+        _showSnackBar(
+          context: context,
+          message: errorMessage,
+          isSuccess: false,
+        );
+      }
+    } catch (e) {
+      debugPrint("❌ Error during signin: $e");
+      if (context.mounted) {
+        _showSnackBar(
+          context: context,
+          message: "Network error. Please check your connection.",
+          isSuccess: false,
+        );
+      }
+    }
+  }
+
+  // Get new access token using refresh token
+  Future<int> getNewAccessToken({required BuildContext context}) async {
+    String? refreshToken = await storage.read(key: 'refreshToken');
+    if (refreshToken == null) {
+      debugPrint("---No refresh token found");
+      return 401;
+    }
+
+    if (!await isConnectedToInternet(context: context)) return 500;
+
+    final Map<String, String> body = {"refreshToken": refreshToken};
+    final jsonBody = json.encode(body);
+
+    debugPrint("---Calling $baseUrl/refresh");
+    debugPrint("---Request body: $jsonBody");
+
+    try {
+      final http.Response response = await http
+          .post(
+            Uri.parse('$baseUrl/refresh'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonBody,
+          )
+          .timeout(
+            requestTimeoutDuration,
+            onTimeout: () => http.Response(
+              'Request timed out after ${requestTimeoutDuration.inSeconds} seconds',
+              408,
+            ),
+          );
+
+      debugPrint("---Response: ${response.statusCode}");
+      debugPrint("---Response body: ${response.body}");
+
+      if (response.statusCode == 200) {
+        final decodedBody = json.decode(response.body);
+        
+        await storage.write(
+          key: 'accessToken',
+          value: decodedBody['accessToken'],
+        );
+        await storage.write(
+          key: 'expiresIn',
+          value: DateTime.now()
+              .add(Duration(seconds: decodedBody['expiresIn'] ?? 3600))
+              .toIso8601String(),
+        );
+        await storage.write(
+          key: 'refreshToken',
+          value: decodedBody['refreshToken'],
+        );
+
+        if (context.mounted) {
+          _showSnackBar(
+            context: context,
+            message: "Token refreshed successfully",
+            isSuccess: true,
+          );
+        }
+      } else if (response.statusCode == 400 || response.statusCode == 401) {
+        // Invalid refresh token, clear storage and redirect to login
+        debugPrint("Invalid refresh token, logging out");
+        await storage.deleteAll();
+        if (context.mounted) {
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            'login',
+            (Route<dynamic> route) => false,
+          );
+        }
+      }
+      return response.statusCode;
+    } catch (e) {
+      debugPrint("---Error refreshing token: $e");
+      return 500;
+    }
+  }
+
+  // Logout user
+  Future<void> logout({required BuildContext context}) async {
+    try {
+      // Clear all stored data
+      await storage.deleteAll();
+      
+      debugPrint("---Logged out successfully");
+      
+      if (context.mounted) {
+        _showSnackBar(
+          context: context,
+          message: "Logged out successfully",
+          isSuccess: true,
+        );
+        
+        // Redirect to login
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          'login',
+          (Route<dynamic> route) => false,
+        );
+      }
+    } catch (e) {
+      debugPrint("---Error during logout: $e");
+      if (context.mounted) {
+        _showSnackBar(
+          context: context,
+          message: "Logout failed",
+          isSuccess: false,
+        );
+      }
+    }
+  }
+
+  // Helper method to show snackbar
+  void _showSnackBar({
+    required BuildContext context,
+    required String message,
+    required bool isSuccess,
+  }) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isSuccess ? Colors.green[600] : Colors.red[600],
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
+  // Debug: Print stored tokens
+  Future<void> debugPrintTokens() async {
+    final accessToken = await storage.read(key: 'accessToken');
+    final refreshToken = await storage.read(key: 'refreshToken');
+    final expiresIn = await storage.read(key: 'expiresIn');
+    final role = await storage.read(key: 'role');
+    final mobile = await storage.read(key: 'mobile');
+
+    debugPrint("---Stored Tokens:");
+    debugPrint("---Mobile: $mobile");
+    debugPrint("---Role: $role");
+    debugPrint("---Access Token: $accessToken");
+    debugPrint("---Refresh Token: $refreshToken");
+    debugPrint("---Expires In: $expiresIn");
+  }
+}
