@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:therayu_user/components/dialogs/cancel_appointment_dialog.dart';
+import 'package:therayu_user/components/dialogs/reschedule_appointment_dialog.dart';
 import 'package:therayu_user/models/schedule_model.dart';
 import 'package:therayu_user/utils/colors.dart';
 import 'package:therayu_user/utils/enums.dart';
@@ -275,7 +276,24 @@ class ScheduleCard extends StatelessWidget {
       ),
     ).then((result) {
       if (result != null && result['cancelled'] == true) {
-        debugPrint('Appointment cancelled. Reason: ${result['reason']}');
+        debugPrint('Appointment rescheduled. Reason: ${result['reason']}');
+      }
+    });
+  }
+
+  void showRescheduleAppointmentDialog(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) => const RescheduleAppointmentDialog(
+        doctorName: 'Cris Doe',
+        appointmentDate: '1 May',
+        appointmentTime: '10:30 AM',
+      ),
+    ).then((result) {
+      if (result != null && result['rescheduled'] == true) {
+        debugPrint('Appointment Rescheduled. Reason: ${result['reason']}');
       }
     });
   }
