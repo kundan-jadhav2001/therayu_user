@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:therayu_user/models/experience_model.dart';
+import 'package:therayu_user/models/overview/experience_model.dart';
 import 'package:therayu_user/utils/colors.dart';
 
 class ExperienceSection extends StatelessWidget {

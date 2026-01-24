@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:therayu_user/components/cards/review_card.dart';
 import 'package:therayu_user/components/loading_state/loading_reviews_state.dart';
-import 'package:therayu_user/models/doctor_model.dart';
 import 'package:therayu_user/models/review_model.dart';
 
 class DoctorReviewScreen extends StatelessWidget {

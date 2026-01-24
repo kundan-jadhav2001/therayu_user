@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:therayu_user/auth/login.dart';
 import 'package:therayu_user/auth/signup.dart';
 import 'package:therayu_user/auth/verify_otp.dart';
 import 'package:therayu_user/pages/screens/instructor_profile_screen.dart';
 import 'package:therayu_user/utils/constants.dart';
+import 'blocs/schedule/schedule_bloc.dart';
+import 'blocs/schedule/schedule_event.dart';
 import 'pages/screens/book_appointment_screen.dart';
 import 'pages/screens/bottom_nav_bar.dart';
 import 'pages/screens/splash_screen.dart';
@@ -11,7 +14,14 @@ import 'pages/screens/yoga_main_components/course_details_screen.dart';
 import 'pages/screens/yoga_main_screen.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => ScheduleBloc()..add(LoadSchedule())),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {

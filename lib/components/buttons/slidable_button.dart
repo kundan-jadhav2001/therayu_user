@@ -108,7 +108,7 @@ class _SlideToConfirmState extends State<SlideToConfirm>
                   height: widget.height - 4,
                   width: _dragPosition + widget.height - 4,
                   decoration: BoxDecoration(
-                    color: widget.sliderColor.withOpacity(0.3),
+                    color: widget.sliderColor.withAlpha(75),
                     borderRadius: BorderRadius.circular(widget.height - 4),
                   ),
                 ),
