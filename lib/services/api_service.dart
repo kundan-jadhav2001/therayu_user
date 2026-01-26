@@ -1,0 +1,121 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:http/http.dart' as http;
+import 'package:therayu_user/models/patient_profile_data.dart';
+
+class ApiException implements Exception {
+  final String message;
+  final int? statusCode;
+
+  ApiException(this.message, [this.statusCode]);
+
+  @override
+  String toString() => 'ApiException: $message (Status: $statusCode)';
+}
+
+class ApiService {
+  // configL
+  static const String _baseUrl = 'http://10.0.2.2:8083/api';
+
+  static const Duration _timeout = Duration(seconds: 30);
+
+  //helpers
+
+  Map<String, String> get _headers => {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      };
+
+  Future<Map<String, dynamic>> _handleResponse(http.Response response) async {
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (response.body.isEmpty) {
+        return {};
+      }
+      return jsonDecode(response.body) as Map<String, dynamic>;
+    } else {
+      String errorMessage;
+      try {
+        final errorBody = jsonDecode(response.body);
+        errorMessage = errorBody['message'] ?? errorBody['error'] ?? 'Unknown error';
+      } catch (_) {
+        errorMessage = response.body.isNotEmpty ? response.body : 'Unknown error';
+      }
+      throw ApiException(errorMessage, response.statusCode);
+    }
+  }
+
+  // ========== API ENDPOINTS ==========
+
+  /// Create a new patient profile
+  Future<Map<String, dynamic>> createPatientProfile(
+    PatientProfileData profileData,
+  ) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$_baseUrl/user/patient-profile'),
+            headers: _headers,
+            body: jsonEncode(profileData.toJson()),
+          )
+          .timeout(_timeout);
+
+      return await _handleResponse(response);
+    } on SocketException {
+      throw ApiException('No internet connection. Please check your network.');
+    } on http.ClientException {
+      throw ApiException('Failed to connect to server. Please try again.');
+    } 
+  }
+
+  /// Update existing patient profile
+  Future<Map<String, dynamic>> updatePatientProfile(
+    int userId,
+    PatientProfileData profileData,
+  ) async {
+    try {
+      final response = await http
+          .put(
+            Uri.parse('$_baseUrl/user/patient-profile/$userId'),
+            headers: _headers,
+            body: jsonEncode(profileData.toJson()),
+          )
+          .timeout(_timeout);
+
+      return await _handleResponse(response);
+    } on SocketException {
+      throw ApiException('No internet connection. Please check your network.');
+    } on http.ClientException {
+      throw ApiException('Failed to connect to server. Please try again.');
+    }
+  }
+
+  /// Get user profile by ID
+  Future<Map<String, dynamic>> getUserProfile(int userId) async {
+    try {
+      final response = await http
+          .get(
+            Uri.parse('$_baseUrl/user/$userId'),
+            headers: _headers,
+          )
+          .timeout(_timeout);
+
+      return await _handleResponse(response);
+    } on SocketException {
+      throw ApiException('No internet connection. Please check your network.');
+    } on http.ClientException {
+      throw ApiException('Failed to connect to server. Please try again.');
+    } 
+  }
+
+  /// Health check endpoint (optional - for testing connectivity)
+  Future<bool> checkConnection() async {
+    try {
+      final response = await http
+          .get(Uri.parse('$_baseUrl/actuator/health'))
+          .timeout(const Duration(seconds: 5));
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+}

@@ -2,10 +2,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:therayu_user/blocs/patient_profile/patient_profile_event.dart';
 import 'package:therayu_user/blocs/patient_profile/patient_profile_state.dart';
 import 'package:therayu_user/models/patient_profile_data.dart';
+import 'package:therayu_user/repositories/patient_profile_repository.dart';
+import 'package:therayu_user/services/api_service.dart';
 
 class PatientProfileBloc extends Bloc<PatientProfileEvent, PatientProfileState> {
-  PatientProfileBloc()
-      : super(
+  final PatientProfileRepository _repository;
+
+  PatientProfileBloc({PatientProfileRepository? repository})
+      : _repository = repository ?? PatientProfileRepository(),
+        super(
           const PatientProfileLoaded(
             stepIndex: 0,
             data: PatientProfileData(),
@@ -35,6 +40,8 @@ class PatientProfileBloc extends Bloc<PatientProfileEvent, PatientProfileState> 
       emit(currentState.copyWith(data: updatedData));
     } catch (e) {
       emit(PatientProfileError(message: '$errorMessage: $e'));
+      // Restore previous state after showing error
+      emit(currentState);
     }
   }
 
@@ -85,7 +92,6 @@ class PatientProfileBloc extends Bloc<PatientProfileEvent, PatientProfileState> 
       event,
       emit,
       (data) {
-        // Auto-calculate BMI if height and weight are provided
         final updatedData = data.copyWith(
           bloodGroup: event.medicalData.bloodGroup,
           heightCm: event.medicalData.heightCm,
@@ -93,7 +99,7 @@ class PatientProfileBloc extends Bloc<PatientProfileEvent, PatientProfileState> 
           currentMedication: event.medicalData.currentMedication,
           pastSurgeries: event.medicalData.pastSurgeries,
         );
-        
+
         // Calculate and set BMI
         final calculatedBMI = updatedData.calculateBMI();
         return updatedData.copyWith(bmi: calculatedBMI);
@@ -125,18 +131,23 @@ class PatientProfileBloc extends Bloc<PatientProfileEvent, PatientProfileState> 
 
     try {
       if (event.stepIndex < 0 || event.stepIndex > 2) {
-        emit(PatientProfileError(message: 'Invalid step index: ${event.stepIndex}'));
+        emit(PatientProfileError(
+          message: 'Invalid step index: ${event.stepIndex}',
+        ));
+        emit(currentState);
         return;
       }
 
       emit(currentState.copyWith(stepIndex: event.stepIndex));
     } catch (e) {
       emit(PatientProfileError(message: 'Failed to navigate to step: $e'));
+      emit(currentState);
     }
   }
 
-  // Submit Profile
-  void _onSubmitProfile(
+  // submit profile
+  
+  Future<void> _onSubmitProfile(
     SubmitProfile event,
     Emitter<PatientProfileState> emit,
   ) async {
@@ -144,12 +155,43 @@ class PatientProfileBloc extends Bloc<PatientProfileEvent, PatientProfileState> 
     if (currentState is! PatientProfileLoaded) return;
 
     try {
+      // Show loading state
       emit(PatientProfileLoading());
-      // add API call to submit the profile
-      // await _repository.submitProfile(currentState.data);      
-      emit(PatientProfileSubmitted(data: currentState.data));
+
+      // Calculate final BMI if not already set
+      final data = currentState.data;
+      final finalBmi = data.bmi ?? data.calculateBMI();
+      final completeData = data.copyWith(bmi: finalBmi);
+
+      // Submit to backend API
+      final userId = await _repository.submitProfile(completeData);
+
+      // Show success state with user ID
+      emit(PatientProfileSubmitted(data: completeData));
+      
+      // Log success (optional)
+      print('---Profile submitted successfully! User ID: $userId');
+      
+    } on ApiException catch (e) {
+      // Handle API-specific errors
+      emit(PatientProfileError(
+        message: e.message,
+      ));
+      
+      // Restore previous state
+      emit(currentState);
+      
     } catch (e) {
-      emit(PatientProfileError(message: 'Failed to submit profile: $e'));
+      // Handle unexpected errors
+      emit(PatientProfileError(
+        message: 'Failed to submit profile. Please try again.',
+      ));
+      
+      // Restore previous state
+      emit(currentState);
+      
+      // Log error for debugging
+      print('---Profile submission error: $e');
     }
   }
 }
