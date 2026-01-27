@@ -130,7 +130,7 @@ class _PatientProfileStep3MedicalState
             child: const Text(
               'Skip',
               style: TextStyle(
-                fontFamily: 'Roboto',
+                fontFamily: 'Poppins',
                 fontSize: 16,
                 color: Color(primaryColor),
               ),
@@ -228,14 +228,14 @@ class _PatientProfileStep3MedicalState
                                 controller: _bmiController,
                                 enabled: false,
                                 style: const TextStyle(
-                                  fontFamily: 'Roboto',
+                                  fontFamily: 'Poppins',
                                   fontSize: 14,
                                   color: Color(primaryColor),
                                 ),
                                 decoration: InputDecoration(
                                   hintText: 'Auto-calculated',
                                   hintStyle: const TextStyle(
-                                    fontFamily: 'Roboto',
+                                    fontFamily: 'Poppins',
                                     fontWeight: FontWeight.w400,
                                     fontSize: 14,
                                     color: Color(0xFF939393),

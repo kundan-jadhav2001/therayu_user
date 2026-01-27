@@ -15,3 +15,7 @@ const Color textMediumGrey = Color.fromARGB(255, 93, 93, 93);
 const Color white = Color.fromARGB(255, 255, 255, 255);
 const Color dividerColor = Colors.grey;
 const Color inputBorderColor = Color.fromARGB(255, 93, 93, 93);
+const int activeColor = 0xFFFFBB39;
+const int inactiveColor = 0xFF939393;
+
+const int democolour = 0xFF0A3547;

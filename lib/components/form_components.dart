@@ -126,7 +126,7 @@ class SexSelector extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontFamily: 'Roboto',
+                fontFamily: 'Poppins',
                 fontWeight: FontWeight.w400,
                 fontSize: 14,
                 color: labelColor,

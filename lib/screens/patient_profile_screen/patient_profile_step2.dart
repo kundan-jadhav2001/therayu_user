@@ -101,7 +101,7 @@ class _PatientProfileStep2ContactState
             child: const Text(
               'Skip',
               style: TextStyle(
-                fontFamily: 'Roboto',
+                fontFamily: 'Poppins',
                 fontSize: 16,
                 color: Color(primaryColor),
               ),
