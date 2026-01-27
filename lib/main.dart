@@ -34,7 +34,7 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
       theme: AppConstant.themeData,
-      initialRoute: "login",
+      initialRoute: "home",
       routes: {
         '/': (context) => const SplashScreen(),
         'login': (context) => const Login(),

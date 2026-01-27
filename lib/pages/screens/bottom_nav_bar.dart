@@ -9,6 +9,7 @@ import 'package:therayu_user/utils/colors.dart';
 import 'package:therayu_user/utils/icons.dart';
 import 'doctor_details_main_screen.dart';
 import 'instructor_profile_screen.dart';
+import 'user_profile_main_screen.dart';
 
 class BottomNavBar extends StatefulWidget {
   const BottomNavBar({super.key});
@@ -94,12 +95,12 @@ class _BottomNavBarState extends State<BottomNavBar> {
           switch (settings.name) {
             case '/':
               return MaterialPageRoute(
-                builder: (_) => const DoctorDetailsMainScreen(),
+                builder: (_) => const PhysioAyurvedaScreen(),
                 settings: settings,
               );
             default:
               return MaterialPageRoute(
-                builder: (_) => const DoctorDetailsMainScreen(),
+                builder: (_) => const PhysioAyurvedaScreen(),
                 settings: settings,
               );
           }
@@ -109,12 +110,12 @@ class _BottomNavBarState extends State<BottomNavBar> {
           switch (settings.name) {
             case '/':
               return MaterialPageRoute(
-                builder: (_) => const PhysioAyurvedaScreen(),
+                builder: (_) => const UserProfileMainScreen(),
                 settings: settings,
               );
             default:
               return MaterialPageRoute(
-                builder: (_) => const PhysioAyurvedaScreen(),
+                builder: (_) => const UserProfileMainScreen(),
                 settings: settings,
               );
           }

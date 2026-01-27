@@ -19,6 +19,10 @@ class DoctorDetailsMainScreen extends StatelessWidget {
       create: (_) => DoctorBloc()..add(LoadDoctor()),
       child: Scaffold(
         appBar: AppBar(
+          leading: IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: Icon(Icons.arrow_back),
+          ),
           title: const Text(
             "Doctor Details",
             style: TextStyle(

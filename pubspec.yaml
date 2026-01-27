@@ -30,9 +30,10 @@ flutter:
     - assets/icons/
     - assets/fonts/
     - assets/images/
-    - assets/images/splash_screen
+    - assets/images/splash_screen/
     - assets/icons/bottom_nav_bar_icons/
     - assets/icons/instructor_profile_icons/
+    - assets/icons/user_profile_page_icons/
 
   fonts:
     - family: PoppinsRegular
