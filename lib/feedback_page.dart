@@ -8,16 +8,15 @@ class FeedbackPage extends StatefulWidget {
 }
 
 class _FeedbackPageState extends State<FeedbackPage> {
-  int selectedLevel = 2; // 0–4 (default = Good)
+  int selectedLevel = 2;
   int appRating = 0;
 
-  final List<String> emojis = ['😠', '😐', '🙂', '😄', '🤩'];
-  final List<String> labels = [
-    'Worst',
-    'Not Good',
-    'Good',
-    'Very Good',
-    'Excellent',
+  final List<String> emojiImages = [
+    'assets/images/worst.png',
+    'assets/images/not_good.png',
+    'assets/images/fine.png',
+    'assets/images/look_good.png',
+    'assets/images/very_good.png',
   ];
 
   @override
@@ -37,7 +36,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
           'feedback',
           style: TextStyle(
             color: Color(0xFF1C4F65),
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             fontFamily: 'PoppinsRegular',
           ),
         ),
@@ -60,7 +59,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
                 style: TextStyle(
                   color: Color(0xFF1C4F65),
                   fontFamily: 'PoppinsRegular',
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 4),
@@ -70,13 +69,12 @@ class _FeedbackPageState extends State<FeedbackPage> {
                   color: Color(0xFF1C4F65),
                   fontSize: 12,
                   fontFamily: 'PoppinsRegular',
-                  fontWeight: FontWeight.w400,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
 
               const SizedBox(height: 20),
 
-              /// Emoji Row
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: List.generate(5, (index) {
@@ -95,22 +93,15 @@ class _FeedbackPageState extends State<FeedbackPage> {
                           duration: const Duration(milliseconds: 200),
                           child: Opacity(
                             opacity: isActive ? 1.0 : 0.3,
-                            child: Text(
-                              emojis[index],
-                              style: const TextStyle(fontSize: 30),
+                            child: Image.asset(
+                              emojiImages[index],
+                              width: 36,
+                              height: 36,
+                              fit: BoxFit.contain,
                             ),
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          labels[index],
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: isActive
-                                ? const Color(0xff3FA5B1)
-                                : const Color(0xffB0B0B0),
-                          ),
-                        ),
                       ],
                     ),
                   );
@@ -119,7 +110,6 @@ class _FeedbackPageState extends State<FeedbackPage> {
 
               const SizedBox(height: 20),
 
-              /// Slider
               Slider(
                 value: selectedLevel.toDouble(),
                 min: 0,
@@ -140,7 +130,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
                 'Additional feedback',
                 style: TextStyle(
                   color: Color(0xFF1C4F65),
-                  fontWeight: FontWeight.w400,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 8),
@@ -148,6 +138,13 @@ class _FeedbackPageState extends State<FeedbackPage> {
                 maxLines: 3,
                 decoration: InputDecoration(
                   hintText: 'Add your comments...',
+                  hintStyle: const TextStyle(
+                    fontFamily: 'Montserrat',
+                    fontWeight: FontWeight.w500,
+                    fontSize: 12,
+                    color: Color(0xFFB0B0B0),
+                  ),
+
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -161,7 +158,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
                 'App rating',
                 style: TextStyle(
                   color: Color(0xFF1C4F65),
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const Text(
@@ -203,6 +200,13 @@ class _FeedbackPageState extends State<FeedbackPage> {
                 maxLines: 3,
                 decoration: InputDecoration(
                   hintText: 'Add your comments...',
+                  hintStyle: const TextStyle(
+                    fontFamily: 'Montserrat',
+                    fontWeight: FontWeight.w500,
+                    fontSize: 12,
+                    color: Color(0xFFB0B0B0),
+                  ),
+
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),

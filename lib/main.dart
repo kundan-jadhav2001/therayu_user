@@ -37,8 +37,7 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
       theme: AppConstant.themeData,
-      initialRoute:
-          "about_app", //i have to make change before pushing it to login
+      initialRoute: "feedback",
       routes: {
         '/': (context) => const SplashScreen(),
         'login': (context) => const Login(),

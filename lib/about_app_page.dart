@@ -10,15 +10,22 @@ class AboutAppPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 1,
-        title: const Text(
-          'About App',
-          style: TextStyle(
-            color: Color(0xFF1C4F65),
-            fontWeight: FontWeight.w600,
+        titleSpacing: 18,
+        title: SizedBox(
+          width: 121,
+          height: 24,
+          child: const Text(
+            'About App',
+            style: TextStyle(
+              fontFamily: 'PoppinsRegular',
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF0A3547),
+            ),
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.black),
       ),
+
       body: SafeArea(
         child: Column(
           children: [
@@ -39,7 +46,6 @@ class AboutAppPage extends StatelessWidget {
                       ),
                       child: Column(
                         children: [
-                          /// App Logo
                           Container(
                             height: 107,
                             width: 105,
@@ -47,35 +53,46 @@ class AboutAppPage extends StatelessWidget {
                               color: const Color(0xFF1C4F65),
                               borderRadius: BorderRadius.circular(18),
                               image: const DecorationImage(
-                                image: AssetImage(
-                                  'assets/images/splash_screen/logo.png', // replace later
-                                ),
+                                image: AssetImage('assets/images/logo.png'),
                                 fit: BoxFit.contain,
                               ),
                             ),
                           ),
-
                           const SizedBox(height: 16),
 
-                          const Text(
-                            'Developed by Therayu Team',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF1C4F65),
+                          SizedBox(
+                            width: 231,
+                            height: 24,
+                            child: Text(
+                              'Developed By Therayu Team',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontFamily: 'PoppinsRegular',
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                height: 1.0,
+                                letterSpacing: 0,
+                                color: Color(0xFF0A3547),
+                              ),
                             ),
                           ),
-
                           const SizedBox(height: 8),
 
-                          const Text(
-                            'Therayu is your all-in-one physiotherapy companionz — built to simplify online consultations, session tracking, and recovery monitoring for both doctors and patients.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w400,
-                              color: Colors.grey,
-                              height: 1.4,
+                          SizedBox(
+                            width: 352,
+                            height: 48,
+                            child: Text(
+                              'Therayu is your all-in-one physiotherapy companion — built to simplify online consultations, session tracking, and recovery monitoring for both doctors and patients.',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontFamily: 'Roboto',
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                                fontStyle: FontStyle.italic,
+                                height: 1.0,
+                                letterSpacing: 0,
+                                color: Color(0xFFAFAFB0),
+                              ),
                             ),
                           ),
 
@@ -91,6 +108,7 @@ class AboutAppPage extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(height: 80),
 
             /// FOOTER (BOTTOM)
             const Padding(
@@ -112,7 +130,7 @@ class AboutAppPage extends StatelessWidget {
 
   static Widget _infoRow(String title, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

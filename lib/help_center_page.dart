@@ -17,7 +17,8 @@ class HelpCenterPage extends StatelessWidget {
           title: const Text(
             'Help Center',
             style: TextStyle(
-              fontWeight: FontWeight.w600, // Semi-bold
+              color: Color(0xFF1F3D3E),
+              fontWeight: FontWeight.w600,
             ),
           ),
           bottom: const TabBar(
@@ -82,16 +83,41 @@ class _FaqTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ExpansionTile(
-      tilePadding: EdgeInsets.zero,
-      title: Text(
-        question,
-        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+    return Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF7FAFC),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
+          childrenPadding: const EdgeInsets.symmetric(
+            horizontal: 15,
+            vertical: 7,
+          ),
+          title: Text(
+            question,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF1F3D3E),
+            ),
+          ),
+
+          children: [
+            Text(
+              answer,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                color: Color(0xFF4FB6C2),
+              ),
+            ),
+          ],
+        ),
       ),
-      childrenPadding: const EdgeInsets.only(bottom: 12, left: 8, right: 8),
-      children: [
-        Text(answer, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-      ],
     );
   }
 }
@@ -116,11 +142,6 @@ class _ContactUsTab extends StatelessWidget {
           title: 'WhatsApp',
           content: '+91 0123456789',
         ),
-        /* ContactDropdownTile(
-          icon: Icons.phone,
-          title: 'Call Us',
-          content: '+91 0123456789',
-        ),*/
         ContactDropdownTile(
           icon: Icons.language,
           title: 'Website',
@@ -152,39 +173,40 @@ class ContactDropdownTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
+    return Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+          childrenPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 8,
           ),
-        ],
-      ),
-      child: ExpansionTile(
-        tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-        childrenPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 8,
-        ),
-        leading: Icon(icon, color: const Color(0xff3FA5B1)),
-        title: Text(
-          title,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-        ),
-        children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              content,
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
+          leading: Icon(icon, color: const Color(0xff3FA5B1)),
+          title: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF1F3D3E),
             ),
           ),
-        ],
+
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                content,
+                style: const TextStyle(fontSize: 12, color: Colors.grey),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
