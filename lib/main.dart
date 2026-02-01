@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:therayu_user/auth/login.dart';
 import 'package:therayu_user/auth/signup.dart';
 import 'package:therayu_user/auth/verify_otp.dart';
-import 'package:therayu_user/help_center_page.dart';
+import 'package:therayu_user/pages/screens/help_center_page.dart';
 import 'package:therayu_user/pages/screens/instructor_profile_screen.dart';
 import 'package:therayu_user/utils/constants.dart';
 import 'blocs/schedule/schedule_bloc.dart';
@@ -13,8 +13,8 @@ import 'pages/screens/bottom_nav_bar.dart';
 import 'pages/screens/splash_screen.dart';
 import 'pages/screens/yoga_main_components/course_details_screen.dart';
 import 'pages/screens/yoga_main_screen.dart';
-import 'feedback_page.dart';
-import 'about_app_page.dart';
+import 'pages/screens/feedback_page.dart';
+import 'pages/screens/about_app_page.dart';
 
 void main() {
   runApp(
@@ -37,7 +37,7 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
       theme: AppConstant.themeData,
-      initialRoute: "feedback",
+      initialRoute: "help_center",
       routes: {
         '/': (context) => const SplashScreen(),
         'login': (context) => const Login(),

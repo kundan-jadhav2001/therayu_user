@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:therayu_user/utils/colors.dart';
 
 class FeedbackPage extends StatefulWidget {
   const FeedbackPage({super.key});
@@ -19,10 +20,18 @@ class _FeedbackPageState extends State<FeedbackPage> {
     'assets/images/very_good.png',
   ];
 
+  final List<String> emojiNames = [
+    'Worst',
+    'Not Good',
+    'Fine',
+    'Look Good',
+    'Very Good',
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromARGB(226, 255, 255, 255),
+      backgroundColor: const Color.fromARGB(255, 255, 255, 255),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 1,
@@ -43,13 +52,9 @@ class _FeedbackPageState extends State<FeedbackPage> {
         iconTheme: const IconThemeData(color: Colors.black),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
         child: Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-          ),
+          decoration: BoxDecoration(color: Colors.white),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -57,18 +62,19 @@ class _FeedbackPageState extends State<FeedbackPage> {
               const Text(
                 'Yoga rating',
                 style: TextStyle(
-                  color: Color(0xFF1C4F65),
-                  fontFamily: 'PoppinsRegular',
+                  color: Color(primaryColor),
+                  fontFamily: 'Poppins',
                   fontWeight: FontWeight.w700,
+                  fontSize: 16,
                 ),
               ),
               const SizedBox(height: 4),
               const Text(
                 'Share your experience with Yoga instructor',
                 style: TextStyle(
-                  color: Color(0xFF1C4F65),
+                  color: Color(primaryColor),
                   fontSize: 12,
-                  fontFamily: 'PoppinsRegular',
+                  fontFamily: 'Poppins',
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -86,41 +92,59 @@ class _FeedbackPageState extends State<FeedbackPage> {
                         selectedLevel = index;
                       });
                     },
-                    child: Column(
-                      children: [
-                        AnimatedScale(
-                          scale: isActive ? 1.2 : 1.0,
-                          duration: const Duration(milliseconds: 200),
-                          child: Opacity(
-                            opacity: isActive ? 1.0 : 0.3,
-                            child: Image.asset(
+                    child: Opacity(
+                      opacity: isActive ? 1.0 : 0.3,
+                      child: SizedBox(
+                        height: 80, // Height of both emoji and text
+                        child: Column(
+                          children: [
+                            Image.asset(
                               emojiImages[index],
-                              width: 36,
-                              height: 36,
+                              width: 40,
+                              height: 40,
                               fit: BoxFit.contain,
                             ),
-                          ),
+                            SizedBox(
+                              width: 50,
+                              child: Text(
+                                textAlign: TextAlign.center,
+                                emojiNames[index],
+                                style: TextStyle(
+                                  color: isActive
+                                      ? const Color(primaryColor)
+                                      : const Color(0xff3FA5B1),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 4),
-                      ],
+                      ),
                     ),
                   );
                 }),
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 10),
 
-              Slider(
-                value: selectedLevel.toDouble(),
-                min: 0,
-                max: 4,
-                divisions: 4,
-                activeColor: const Color(0xff3FA5B1),
-                onChanged: (value) {
-                  setState(() {
-                    selectedLevel = value.round();
-                  });
-                },
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(trackHeight: 8.0),
+                child: Slider(
+                  value: selectedLevel.toDouble(),
+                  padding: EdgeInsets.all(0),
+                  min: 0,
+                  max: 4,
+                  divisions: 4,
+                  activeColor: const Color(primaryColor),
+                  thumbColor: const Color(0xff3FA5B1),
+                  inactiveColor: const Color(0xffA5E0DD),
+                  onChanged: (value) {
+                    setState(() {
+                      selectedLevel = value.round();
+                    });
+                  },
+                ),
               ),
 
               const SizedBox(height: 16),
@@ -129,20 +153,23 @@ class _FeedbackPageState extends State<FeedbackPage> {
               const Text(
                 'Additional feedback',
                 style: TextStyle(
-                  color: Color(0xFF1C4F65),
+                  color: Color(primaryColor),
+                  fontFamily: "Poppins",
                   fontWeight: FontWeight.w600,
+                  fontSize: 15,
                 ),
               ),
               const SizedBox(height: 8),
               TextField(
-                maxLines: 3,
+                minLines: 2,
+                maxLines: 5,
                 decoration: InputDecoration(
                   hintText: 'Add your comments...',
                   hintStyle: const TextStyle(
-                    fontFamily: 'Montserrat',
+                    fontFamily: 'Poppins',
                     fontWeight: FontWeight.w500,
                     fontSize: 12,
-                    color: Color(0xFFB0B0B0),
+                    color: Color(0xFFAAAAAA),
                   ),
 
                   border: OutlineInputBorder(
@@ -157,23 +184,27 @@ class _FeedbackPageState extends State<FeedbackPage> {
               const Text(
                 'App rating',
                 style: TextStyle(
-                  color: Color(0xFF1C4F65),
+                  color: Color(primaryColor),
+                  fontSize: 16,
+                  fontFamily: "Poppins",
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const Text(
                 'Your service rating',
                 style: TextStyle(
-                  color: Color(0xFF1C4F65),
+                  color: Color(primaryColor),
                   fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 8),
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: List.generate(5, (index) {
                   return IconButton(
                     icon: Icon(
                       Icons.star,
+                      size: 35,
                       color: index < appRating ? Colors.amber : Colors.grey,
                     ),
                     onPressed: () {
@@ -189,15 +220,17 @@ class _FeedbackPageState extends State<FeedbackPage> {
 
               /// App Feedback
               const Text(
-                'Additional feedback,',
+                'Additional feedback',
                 style: TextStyle(
                   color: Color(0xFF1C4F65),
+                  fontFamily: "Poppins",
                   fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 8),
               TextField(
-                maxLines: 3,
+                minLines: 2,
+                maxLines: 5,
                 decoration: InputDecoration(
                   hintText: 'Add your comments...',
                   hintStyle: const TextStyle(
