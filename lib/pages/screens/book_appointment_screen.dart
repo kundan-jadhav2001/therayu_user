@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:therayu_user/components/dialogs/appointment_book_success_dialog.dart';
+import 'package:therayu_user/components/selected_date_time_price_widget.dart';
 import 'package:therayu_user/components/textfields/credit_card_option_text_field.dart';
 import 'package:therayu_user/utils/colors.dart';
 
@@ -27,7 +28,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
   }
 
   void _onPay() async {
-    if(_formKey.currentState?.validate() ?? false) {
+    if (_formKey.currentState?.validate() ?? false) {
       setState(() => isLoading = true);
       await Future.delayed(Duration(seconds: 3));
       showAnimatedSuccessDialog(context);
@@ -123,6 +124,12 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              SelectedDateTimePriceWidget(
+                selectedDate: DateTime.now(),
+                selectedTime: DateTime.now(),
+                price: 200.00,
+              ),
+              const SizedBox(height: 16),
               const Text(
                 "Payment Option",
                 style: TextStyle(
@@ -153,7 +160,10 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                               letterSpacing: 0,
                             ),
                           ),
-                          Image.asset('assets/images/visa_image.png', height: 12),
+                          Image.asset(
+                            'assets/images/visa_image.png',
+                            height: 12,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 16),
@@ -182,7 +192,10 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                               label: 'CVV / CVC',
                               hintText: 'CVV / CVC',
                               controller: _cvvController,
-                              suffixIcon: const Icon(Icons.info_outlined, size: 20,),
+                              suffixIcon: const Icon(
+                                Icons.info_outlined,
+                                size: 20,
+                              ),
                               validator: validateCVV,
                             ),
                           ),

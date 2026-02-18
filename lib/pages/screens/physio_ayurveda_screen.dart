@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:therayu_user/pages/screens/doctor_details_main_screen.dart';
+import 'package:therayu_user/pages/screens/doctor_details_screen_components/doctor_details_screen.dart';
 import 'package:therayu_user/utils/colors.dart';
 import 'physio_ayurved_components/treatment_tab.dart';
 import 'physio_ayurved_components/doctor_list_screen.dart';
@@ -244,7 +246,7 @@ class ExploreTab extends StatelessWidget {
             height: 120,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              itemCount: 3,
+              itemCount: 4,
               separatorBuilder: (_, __) => const SizedBox(width: 12),
               itemBuilder: (context, index) {
                 return const TopDoctorCard(
@@ -379,82 +381,89 @@ class TopDoctorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 111,
-      height: 109,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+    return InkWell(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => DoctorDetailsMainScreen())
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // TOP ROW: Image + Rating
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              CircleAvatar(radius: 18, backgroundImage: AssetImage(imagePath)),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2FB7B2),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  children: const [
-                    Icon(Icons.star, size: 12, color: Colors.orange),
-                    SizedBox(width: 2),
-                    Text(
-                      "4.8",
-                      style: TextStyle(
-                        fontFamily: 'PoppinsRegular',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        width: 111,
+        height: 109,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // TOP ROW: Image + Rating
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                CircleAvatar(radius: 18, backgroundImage: AssetImage(imagePath)),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2FB7B2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    children: const [
+                      Icon(Icons.star, size: 12, color: Colors.orange),
+                      SizedBox(width: 2),
+                      Text(
+                        "4.8",
+                        style: TextStyle(
+                          fontFamily: 'PoppinsRegular',
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+              ],
+            ),
+
+            const SizedBox(height: 8),
+
+            // Doctor Name
+            Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: 'PoppinsRegular',
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
               ),
-            ],
-          ),
-
-          const SizedBox(height: 8),
-
-          // Doctor Name
-          Text(
-            name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontFamily: 'PoppinsRegular',
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
             ),
-          ),
 
-          const SizedBox(height: 2),
+            const SizedBox(height: 2),
 
-          // Department
-          Text(
-            department,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontFamily: 'PoppinsRegular',
-              fontSize: 11,
-              color: Colors.grey,
+            // Department
+            Text(
+              department,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: 'PoppinsRegular',
+                fontSize: 11,
+                color: Colors.grey,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
