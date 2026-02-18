@@ -1,13 +1,72 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
+import 'package:therayu_user/components/loading_state/loading_dr_info_state.dart';
+import 'package:therayu_user/components/loading_state/loading_summary.dart';
+import 'package:therayu_user/models/user_profile/personal_profile_model.dart';
 import 'package:therayu_user/utils/colors.dart';
 
 class UserProfileDetailsScreen extends StatelessWidget {
-  const UserProfileDetailsScreen({super.key});
+  final PersonalProfileModel? personalProfile;
+  final bool isLoading;
+  const UserProfileDetailsScreen({
+    super.key,
+    required this.personalProfile,
+    this.isLoading = true,
+  });
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              LoadingDrInfoState(),
+              const SizedBox(height: 16),
+              Container(
+                height: 20,
+                width: 160,
+                decoration: BoxDecoration(
+                  color: const Color(inactiveColor).withAlpha(40),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 16),
+              _buildCommonCard(child: LoadingSummary(count: 5)),
+              const SizedBox(height: 16),
+              Container(
+                height: 20,
+                width: 160,
+                decoration: BoxDecoration(
+                  color: const Color(inactiveColor).withAlpha(40),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 16),
+              ListView.separated(
+                physics: NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                itemCount: 3,
+                itemBuilder: (_, _) {
+                  return _buildCommonCard(child: LoadingSummary(count: 2));
+                },
+                separatorBuilder: (_, _) {
+                  return const SizedBox(height: 8);
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (personalProfile == null) {
+      return Center(child: Text("No User Data!"));
+    }
+
     return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -15,14 +74,18 @@ class UserProfileDetailsScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildUserInfoCard(
-              noOfVisit: 12,
-              lastVisit: DateTime.now(),
-              rating: 4.5,
+              noOfVisit: personalProfile!.visitsDone,
+              lastVisit: personalProfile!.lastVisit,
+              rating: personalProfile!.healthRating,
             ),
             const SizedBox(height: 16),
-            _buildHealthSummarySection(),
+            _buildHealthSummarySection(
+              healthSummary: personalProfile!.healthSummary,
+            ),
             const SizedBox(height: 16),
-            _buildPreviousReportsSection(),
+            _buildPreviousReportsSection(
+              previousReports: personalProfile!.reports,
+            ),
           ],
         ),
       ),
@@ -37,7 +100,7 @@ class UserProfileDetailsScreen extends StatelessWidget {
     return _buildCommonCard(
       child: IntrinsicHeight(
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             _buildUserInfoColumn(
               value: noOfVisit >= 150
@@ -49,12 +112,12 @@ class UserProfileDetailsScreen extends StatelessWidget {
                   : '$noOfVisit',
               label: "Visits Done",
             ),
-            const VerticalDivider(color: Color(0xFFD9D9D9), width: 2),
+            const VerticalDivider(color: Color(0xFFD9D9D9), thickness: 2),
             _buildUserInfoColumn(
               value: DateFormat('dd MMM yyyy').format(lastVisit),
               label: "Last Visit",
             ),
-            const VerticalDivider(color: Color(0xFFD9D9D9), width: 2),
+            const VerticalDivider(color: Color(0xFFD9D9D9), thickness: 2),
             _buildUserInfoColumn(
               value: '$rating',
               label: "Health Rating",
@@ -109,7 +172,9 @@ class UserProfileDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHealthSummarySection() {
+  Widget _buildHealthSummarySection({
+    required HealthSummaryModel? healthSummary,
+  }) {
     return Column(
       children: [
         Row(
@@ -118,7 +183,10 @@ class UserProfileDetailsScreen extends StatelessWidget {
               'assets/icons/user_profile_page_icons/clipboard_article_icon.svg',
               height: 20,
               width: 16,
-              colorFilter: ColorFilter.mode(Color(secondaryColor), BlendMode.srcIn),
+              colorFilter: ColorFilter.mode(
+                Color(secondaryColor),
+                BlendMode.srcIn,
+              ),
             ),
             const SizedBox(width: 12),
             const Text(
@@ -138,20 +206,24 @@ class UserProfileDetailsScreen extends StatelessWidget {
           child: Column(
             spacing: 4,
             children: [
+              _buildSummaryRow(title: "Issue", subTitle: healthSummary!.issue),
               _buildSummaryRow(
-                title: "Issue",
-                subTitle: "Lower back pain, mild scoliosis",
+                title: "Allergies",
+                subTitle: healthSummary.allergies,
               ),
-              _buildSummaryRow(title: "Allergies", subTitle: "Penicillin"),
               _buildSummaryRow(
                 title: "Medications",
-                subTitle: "Vitamin D supplements",
+                subTitle: healthSummary.medications,
               ),
               _buildSummaryRow(
                 title: "Life Style",
-                subTitle: "Moderate activity, vegetarian diet",
+                subTitle: healthSummary.lifeStyle,
               ),
-              _buildSummaryRow(title: "sleep Duration", subTitle: "7 - 8 hrs"),
+              _buildSummaryRow(
+                title: "sleep Duration",
+                subTitle:
+                    "${healthSummary.minSleep} - ${healthSummary.maxSleep} hrs",
+              ),
             ],
           ),
         ),
@@ -186,7 +258,9 @@ class UserProfileDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPreviousReportsSection() {
+  Widget _buildPreviousReportsSection({
+    required List<ProfileReportModel> previousReports,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -196,7 +270,10 @@ class UserProfileDetailsScreen extends StatelessWidget {
               'assets/icons/user_profile_page_icons/life_line_report_icon.svg',
               height: 20,
               width: 18,
-              colorFilter: ColorFilter.mode(Color(secondaryColor), BlendMode.srcIn),
+              colorFilter: ColorFilter.mode(
+                Color(secondaryColor),
+                BlendMode.srcIn,
+              ),
             ),
             const SizedBox(width: 12),
             const Text(
@@ -212,19 +289,17 @@ class UserProfileDetailsScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        _buildReportCard(
-          date: DateTime.now(),
-          fileName: 'MRI_Lumbar_Spine_15Oct2025.pdf',
-        ),
-        const SizedBox(height: 8),
-        _buildReportCard(
-          date: DateTime.now(),
-          fileName: 'MRI_Lumbar_Spine_15Oct2025.pdf',
-        ),
-        const SizedBox(height: 8),
-        _buildReportCard(
-          date: DateTime.now(),
-          fileName: 'MRI_Lumbar_Spine_15Oct2025.pdf',
+        ListView.separated(
+          physics: NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
+          itemCount: previousReports.length,
+          itemBuilder: (_, index) {
+            final report = previousReports[index];
+            return _buildReportCard(date: report.date, fileName: report.file);
+          },
+          separatorBuilder: (_, _) {
+            return const SizedBox(height: 8);
+          },
         ),
       ],
     );
