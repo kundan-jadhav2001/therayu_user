@@ -1,6 +1,6 @@
 name: therayu_user
 description: "A new Flutter project."
-publish_to: 'none'
+publish_to: "none"
 version: 1.0.0+1
 
 environment:
@@ -19,6 +19,7 @@ dependencies:
   http: ^1.6.0
   percent_indicator: ^4.2.5
 
+  font_awesome_flutter: ^10.7.0
 
 dev_dependencies:
   flutter_test:
@@ -37,8 +38,11 @@ flutter:
     - assets/icons/user_profile_page_icons/
 
   fonts:
-    - family: PoppinsRegular
+    - family: Poppins
       fonts:
         - asset: assets/fonts/Poppins-Regular.ttf
-
-
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
