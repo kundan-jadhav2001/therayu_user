@@ -7,7 +7,6 @@ import 'package:therayu_user/pages/screens/yoga_main_components/course_details_s
 import 'package:therayu_user/pages/screens/yoga_main_screen.dart';
 import 'package:therayu_user/utils/colors.dart';
 import 'package:therayu_user/utils/icons.dart';
-import 'doctor_details_main_screen.dart';
 import 'instructor_profile_screen.dart';
 import 'user_profile_main_screen.dart';
 

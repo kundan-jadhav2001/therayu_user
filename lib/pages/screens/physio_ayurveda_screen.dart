@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:therayu_user/pages/screens/doctor_details_main_screen.dart';
-import 'package:therayu_user/pages/screens/doctor_details_screen_components/doctor_details_screen.dart';
 import 'package:therayu_user/utils/colors.dart';
 import 'physio_ayurved_components/treatment_tab.dart';
-import 'physio_ayurved_components/doctor_list_screen.dart';
 
 class PhysioAyurvedaScreen extends StatelessWidget {
   const PhysioAyurvedaScreen({super.key});

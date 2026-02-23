@@ -1,3 +1,8 @@
+// ─────────────────────────────────────────────────────────────
+// lib/pages/screens/yoga_main_screen.dart
+// MERGE: Version A UI (exact) + Version B const/userId fixes
+// ─────────────────────────────────────────────────────────────
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -19,19 +24,24 @@ class YogaMainScreen extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
+          // [BACKEND] LoadCoursesScreen event fires immediately to fetch
+          // topCourses, topInstructors, and recommendedCourses via CoursesBloc.
           create: (_) =>
               CoursesBloc(CoursesService(), InstructorService())
-                ..add(LoadCoursesScreen()),
+                ..add(const LoadCoursesScreen()),
         ),
         BlocProvider(
+          // [BACKEND] LoadActiveCoursesScreen event fires immediately to fetch
+          // ongoing and past sessions via ActiveCoursesBloc.
           create: (_) =>
               ActiveCoursesBloc(CoursesService())
-                ..add(LoadActiveCoursesScreen()),
+                ..add(const LoadActiveCoursesScreen()),
         ),
       ],
       child: DefaultTabController(
         length: 2,
         child: Scaffold(
+          // ── AppBar: exact Version A layout ──────────────────
           appBar: AppBar(
             title: const Text(
               "Yoga",
@@ -51,7 +61,7 @@ class YogaMainScreen extends StatelessWidget {
                 width: 18,
               ),
             ],
-            bottom: PreferredSize(
+            bottom: const PreferredSize(
               preferredSize: Size.fromHeight(kTextTabBarHeight),
               child: TabBar(
                 indicatorWeight: 2,
@@ -62,8 +72,13 @@ class YogaMainScreen extends StatelessWidget {
               ),
             ),
           ),
-          body: TabBarView(
-            children: [const CoursesScreen(), const ActiveCoursesScreen()],
+          body: const TabBarView(
+            children: [
+              // [BACKEND] userId: 0 is a placeholder — actual userId is read
+              // from FlutterSecureStorage inside CoursesService / ActiveCoursesBloc.
+              CoursesScreen(userId: 0),
+              ActiveCoursesScreen(userId: 0),
+            ],
           ),
         ),
       ),
