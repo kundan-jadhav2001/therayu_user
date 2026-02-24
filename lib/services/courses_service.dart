@@ -1,248 +1,108 @@
-import 'package:therayu_user/models/course_model.dart';
-import 'package:therayu_user/models/course_schedule_model.dart';
-import 'package:therayu_user/utils/enums.dart';
+// lib/services/courses_service.dart
+
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
+import 'package:therayu_user/models/yoga_models.dart';
 
 class CoursesService {
-  Future<List<CourseModel>> fetchTopCourses() async {
-    // GET /courses/top?limit=3
-    await Future.delayed(const Duration(seconds: 2));
-    return [
-      CourseModel(
-        id: "1",
-        title: "Stretching",
-        thumbnail: "",
-        instructorId: InstructorObject(id: '1', instructorName: "John Doe"),
-        level: CourseLevel.beginner,
-        type: CourseType.group,
-        mode: CourseMode.offline,
-        rating: 4.5,
-        totalReviews: 3,
-        price: 499.00,
-        durationInMinutes: 30,
-        maxStudents: 100,
-        enrolledStudents: 5,
-        schedules: [
-          CourseSchedule(
-            day: WeekDay.mon,
-            startTime: "6: 30 AM",
-            endTime: "7:30 AM",
-          ),
-        ],
-        isActive: true,
-      ),
-      CourseModel(
-        id: '4',
-        title: 'Advanced Orthopedic Rehabilitation',
-        thumbnail: '',
-        instructorId: InstructorObject(id: '1', instructorName: "Jane Smith"),
-        level: CourseLevel.advanced,
-        type: CourseType.personal,
-        mode: CourseMode.offline,
-        rating: 4.8,
-        totalReviews: 12,
-        price: 1999.00,
-        durationInMinutes: 60,
-        maxStudents: 1,
-        enrolledStudents: 0,
-        schedules: [],
-        isActive: true,
-      ),
-      CourseModel(
-        id: '4',
-        title: 'Lower Back Pain Relief Program',
-        thumbnail: '',
-        instructorId: InstructorObject(id: '5', instructorName: "Heena Doe"),
-        level: CourseLevel.intermediate,
-        type: CourseType.group,
-        mode: CourseMode.online,
-        rating: 4.8,
-        totalReviews: 12,
-        price: 1999.00,
-        durationInMinutes: 60,
-        maxStudents: 1,
-        enrolledStudents: 0,
-        schedules: [],
-        isActive: true,
-      ),
-    ];
+  // Yoga service runs on 8082 — separate from auth service on 8081
+  static const String _baseUrl = 'http://10.0.2.2:8083/api/user';
+
+  final FlutterSecureStorage _storage = const FlutterSecureStorage();
+  final Duration _timeout = const Duration(seconds: 10);
+
+  Future<Map<String, String>> _headersWithToken() async {
+    final token = await _storage.read(key: 'accessToken');
+    return {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
   }
 
-  Future<List<CourseModel>> fetchRecommendedCourses() async {
-    // GET /courses/recommended?limit=5
-    await Future.delayed(const Duration(seconds: 6));
-    return [
-      CourseModel(
-        id: "1",
-        title: "Stretching",
-        thumbnail: "",
-        instructorId: InstructorObject(id: '1', instructorName: "John Doe"),
-        level: CourseLevel.beginner,
-        type: CourseType.group,
-        mode: CourseMode.offline,
-        rating: 4.5,
-        totalReviews: 3,
-        price: 499.00,
-        durationInMinutes: 30,
-        maxStudents: 100,
-        enrolledStudents: 5,
-        schedules: [
-          CourseSchedule(
-            day: WeekDay.mon,
-            startTime: "6: 30 AM",
-            endTime: "7:30 AM",
-          ),
-        ],
-        isActive: true,
-      ),
-      CourseModel(
-        id: '4',
-        title: 'Advanced Orthopedic Rehabilitation',
-        thumbnail: '',
-        instructorId: InstructorObject(id: '1', instructorName: "Jane Smith"),
-        level: CourseLevel.advanced,
-        type: CourseType.personal,
-        mode: CourseMode.offline,
-        rating: 4.8,
-        totalReviews: 12,
-        price: 1999.00,
-        durationInMinutes: 60,
-        maxStudents: 1,
-        enrolledStudents: 0,
-        schedules: [],
-        isActive: true,
-      ),
-      CourseModel(
-        id: '4',
-        title: 'Lower Back Pain Relief Program',
-        thumbnail: '',
-        instructorId: InstructorObject(id: '5', instructorName: "Heena Doe"),
-        level: CourseLevel.intermediate,
-        type: CourseType.group,
-        mode: CourseMode.online,
-        rating: 4.8,
-        totalReviews: 12,
-        price: 1999.00,
-        durationInMinutes: 60,
-        maxStudents: 1,
-        enrolledStudents: 0,
-        schedules: [],
-        isActive: true,
-      ),
-    ];
+  Future<int> _getUserId() async {
+    final raw = await _storage.read(key: 'userId');
+    return int.tryParse(raw ?? '') ?? 1;
   }
 
-  Future<List<CourseModel>> fetchActiveCourses() async {
-    await Future.delayed(const Duration(seconds: 2));
-    return [
-      CourseModel(
-        id: "1",
-        title: "Stretching",
-        thumbnail: "",
-        instructorId: InstructorObject(id: '1', instructorName: "John Doe"),
-        level: CourseLevel.beginner,
-        type: CourseType.group,
-        mode: CourseMode.offline,
-        rating: 4.5,
-        totalReviews: 3,
-        price: 499.00,
-        durationInMinutes: 30,
-        maxStudents: 100,
-        enrolledStudents: 5,
-        schedules: [],
-        isActive: true,
-      ),
-      CourseModel(
-        id: '4',
-        title: 'Advanced Orthopedic Rehabilitation',
-        thumbnail: '',
-        instructorId: InstructorObject(id: '1', instructorName: "Jane Smith"),
-        level: CourseLevel.advanced,
-        type: CourseType.personal,
-        mode: CourseMode.offline,
-        rating: 4.8,
-        totalReviews: 12,
-        price: 1999.00,
-        durationInMinutes: 60,
-        maxStudents: 1,
-        enrolledStudents: 0,
-        schedules: [],
-        isActive: true,
-      ),
-      CourseModel(
-        id: '4',
-        title: 'Lower Back Pain Relief Program',
-        thumbnail: '',
-        instructorId: InstructorObject(id: '5', instructorName: "Heena Doe"),
-        level: CourseLevel.intermediate,
-        type: CourseType.group,
-        mode: CourseMode.online,
-        rating: 4.8,
-        totalReviews: 12,
-        price: 1999.00,
-        durationInMinutes: 60,
-        maxStudents: 1,
-        enrolledStudents: 0,
-        schedules: [],
-        isActive: true,
-      ),
-    ];
+  Future<Map<String, dynamic>> _get(String path) async {
+    final headers = await _headersWithToken();
+    final uri = Uri.parse('$_baseUrl$path');
+    debugPrint('🌐 GET $uri');
+    debugPrint('🔑 Token present: ${headers.containsKey('Authorization')}');
+
+    final response = await http
+        .get(uri, headers: headers)
+        .timeout(_timeout, onTimeout: () => http.Response('Request timed out', 408));
+
+    debugPrint('📥 Status: ${response.statusCode}');
+    debugPrint('📥 Body: ${response.body}');
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return jsonDecode(response.body) as Map<String, dynamic>;
+    }
+
+    final body = jsonDecode(response.body);
+    final msg = (body is Map && body['message'] != null)
+        ? body['message'] as String
+        : 'Request failed (${response.statusCode})';
+    throw Exception(msg);
   }
 
-  Future<List<CourseModel>> fetchPastCourses() async {
-    await Future.delayed(const Duration(seconds: 4));
-    return [
-      CourseModel(
-        id: "1",
-        title: "Stretching",
-        thumbnail: "",
-        instructorId: InstructorObject(id: '1', instructorName: "John Doe"),
-        level: CourseLevel.beginner,
-        type: CourseType.group,
-        mode: CourseMode.offline,
-        rating: 4.5,
-        totalReviews: 3,
-        price: 499.00,
-        durationInMinutes: 30,
-        maxStudents: 100,
-        enrolledStudents: 5,
-        schedules: [],
-        isActive: true,
-      ),
-      CourseModel(
-        id: '4',
-        title: 'Advanced Orthopedic Rehabilitation',
-        thumbnail: '',
-        instructorId: InstructorObject(id: '1', instructorName: "Jane Smith"),
-        level: CourseLevel.advanced,
-        type: CourseType.personal,
-        mode: CourseMode.offline,
-        rating: 4.8,
-        totalReviews: 12,
-        price: 1999.00,
-        durationInMinutes: 60,
-        maxStudents: 1,
-        enrolledStudents: 0,
-        schedules: [],
-        isActive: true,
-      ),
-      CourseModel(
-        id: '4',
-        title: 'Lower Back Pain Relief Program',
-        thumbnail: '',
-        instructorId: InstructorObject(id: '5', instructorName: "Heena Doe"),
-        level: CourseLevel.intermediate,
-        type: CourseType.group,
-        mode: CourseMode.online,
-        rating: 4.8,
-        totalReviews: 12,
-        price: 1999.00,
-        durationInMinutes: 60,
-        maxStudents: 1,
-        enrolledStudents: 0,
-        schedules: [],
-        isActive: true,
-      ),
-    ];
+  // ──────────────────────────────────────────────────────────────
+  // CoursesBloc calls → TopCourseModel / TopInstructorModel
+  // (matches courses_state and courses_screen)
+  // ──────────────────────────────────────────────────────────────
+
+  Future<List<TopCourseModel>> fetchTopCourses() async {
+    final userId = await _getUserId();
+    final json = await _get('/$userId/session');
+    final list = json['topCourses'] as List<dynamic>? ?? [];
+    return list
+        .map((e) => TopCourseModel.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
+  Future<List<TopInstructorModel>> fetchTopInstructors() async {
+    final userId = await _getUserId();
+    final json = await _get('/$userId/session');
+    final list = json['topInstructors'] as List<dynamic>? ?? [];
+    return list
+        .map((e) => TopInstructorModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<List<TopCourseModel>> fetchRecommendedCourses() async {
+    final userId = await _getUserId();
+    final json = await _get('/$userId/session');
+    final list = json['topCourses'] as List<dynamic>? ?? [];
+    return list
+        .map((e) => TopCourseModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  // ──────────────────────────────────────────────────────────────
+  // ActiveCoursesBloc calls → UserOngoingSessionModel / UserPastSessionModel
+  // (matches active_courses_state and active_courses_screen)
+  // ──────────────────────────────────────────────────────────────
+
+  Future<List<UserOngoingSessionModel>> fetchActiveCourses() async {
+    final userId = await _getUserId();
+    final json = await _get('/$userId/sessions');
+    final list = json['ongoing'] as List<dynamic>? ?? [];
+    return list
+        .map((e) => UserOngoingSessionModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<List<UserPastSessionModel>> fetchPastCourses() async {
+    final userId = await _getUserId();
+    final json = await _get('/$userId/sessions');
+    final list = json['past'] as List<dynamic>? ?? [];
+    return list
+        .map((e) => UserPastSessionModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
 }

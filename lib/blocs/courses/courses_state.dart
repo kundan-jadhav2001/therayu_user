@@ -1,15 +1,15 @@
-import 'package:equatable/equatable.dart';
-import 'package:therayu_user/models/course_model.dart';
-import 'package:therayu_user/models/instructor_model.dart';
+// lib/blocs/courses/courses_state.dart
 
-class CoursesState extends Equatable {
+import 'package:therayu_user/models/yoga_models.dart';
+
+class CoursesState {
   final bool isTopCoursesLoading;
   final bool isInstructorsLoading;
   final bool isRecommendedLoading;
 
-  final List<CourseModel> topCourses;
-  final List<InstructorModel> topInstructors;
-  final List<CourseModel> recommendedCourses;
+  final List<TopCourseModel> topCourses;
+  final List<TopInstructorModel> topInstructors;
+  final List<TopCourseModel> recommendedCourses;
 
   final String? topCoursesError;
   final String? instructorsError;
@@ -31,40 +31,23 @@ class CoursesState extends Equatable {
     bool? isTopCoursesLoading,
     bool? isInstructorsLoading,
     bool? isRecommendedLoading,
-    List<CourseModel>? topCourses,
-    List<InstructorModel>? topInstructors,
-    List<CourseModel>? recommendedCourses,
+    List<TopCourseModel>? topCourses,
+    List<TopInstructorModel>? topInstructors,
+    List<TopCourseModel>? recommendedCourses,
     String? topCoursesError,
     String? instructorsError,
     String? recommendedError,
   }) {
     return CoursesState(
-      isTopCoursesLoading:
-      isTopCoursesLoading ?? this.isTopCoursesLoading,
-      isInstructorsLoading:
-      isInstructorsLoading ?? this.isInstructorsLoading,
-      isRecommendedLoading:
-      isRecommendedLoading ?? this.isRecommendedLoading,
+      isTopCoursesLoading: isTopCoursesLoading ?? this.isTopCoursesLoading,
+      isInstructorsLoading: isInstructorsLoading ?? this.isInstructorsLoading,
+      isRecommendedLoading: isRecommendedLoading ?? this.isRecommendedLoading,
       topCourses: topCourses ?? this.topCourses,
       topInstructors: topInstructors ?? this.topInstructors,
-      recommendedCourses:
-      recommendedCourses ?? this.recommendedCourses,
-      topCoursesError: topCoursesError,
-      instructorsError: instructorsError,
-      recommendedError: recommendedError,
+      recommendedCourses: recommendedCourses ?? this.recommendedCourses,
+      topCoursesError: topCoursesError ?? this.topCoursesError,
+      instructorsError: instructorsError ?? this.instructorsError,
+      recommendedError: recommendedError ?? this.recommendedError,
     );
   }
-
-  @override
-  List<Object?> get props => [
-    isTopCoursesLoading,
-    isInstructorsLoading,
-    isRecommendedLoading,
-    topCourses,
-    topInstructors,
-    recommendedCourses,
-    topCoursesError,
-    instructorsError,
-    recommendedError,
-  ];
 }
