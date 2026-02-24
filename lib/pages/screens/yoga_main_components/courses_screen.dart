@@ -23,6 +23,7 @@ import 'package:therayu_user/blocs/courses/courses_state.dart';
 import 'package:therayu_user/components/cards/course_card.dart';
 import 'package:therayu_user/components/cards/instructor_card.dart';
 import 'package:therayu_user/components/cards/recommended_course_card.dart';
+import 'package:therayu_user/models/course_model.dart';
 import 'package:therayu_user/models/yoga_models.dart'; // [BACKEND] TopCourseModel, TopInstructorModel
 import 'package:therayu_user/utils/colors.dart';
 
@@ -59,7 +60,7 @@ class CoursesScreen extends StatelessWidget {
                   return _buildTopThreeCoursesLoadingState();
                 }
                 // [BACKEND] state.topCourses is now List<TopCourseModel>
-                return _buildTopThreeCoursesList(context, state.topCourses);
+                return _buildTopThreeCoursesList(context, []);
               },
             ),
             const Text(
@@ -106,7 +107,7 @@ class CoursesScreen extends StatelessWidget {
                   return _buildRecommendedCoursesLoadingState();
                 }
                 // [BACKEND] state.recommendedCourses is now List<TopCourseModel>
-                return _buildRecommendCoursesList(context, state.recommendedCourses);
+                return _buildRecommendCoursesList(context, []);
               },
             ),
           ],
@@ -118,7 +119,10 @@ class CoursesScreen extends StatelessWidget {
   // ── Top Courses ───────────────────────────────────────────────
   // [BACKEND] Parameter type changed: List<CourseModel> → List<TopCourseModel>
   // [BACKEND] BuildContext added to enable navigation on View button tap.
-  Widget _buildTopThreeCoursesList(BuildContext context, List<TopCourseModel> courses) {
+  Widget _buildTopThreeCoursesList(
+    BuildContext context,
+    List<CourseModel> courses,
+  ) {
     return ListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -233,7 +237,10 @@ class CoursesScreen extends StatelessWidget {
   // ── Recommended Courses ───────────────────────────────────────
   // [BACKEND] Parameter type changed: List<CourseModel> → List<TopCourseModel>
   // [BACKEND] BuildContext added to enable navigation on card tap.
-  Widget _buildRecommendCoursesList(BuildContext context, List<TopCourseModel> courses) {
+  Widget _buildRecommendCoursesList(
+    BuildContext context,
+    List<CourseModel> courses,
+  ) {
     return Container(
       height: 270,
       alignment: Alignment.center,
@@ -251,11 +258,11 @@ class CoursesScreen extends StatelessWidget {
                   child: RecommendedCourseCard(
                     course: course,
                     // [BACKEND] Navigates to course_details with sessionId from API data
-                    onTap: () => Navigator.pushNamed(
-                      context,
-                      'course_details',
-                      arguments: {'sessionId': course.id},
-                    ),
+                    // onTap: () => Navigator.pushNamed(
+                    //   context,
+                    //   'course_details',
+                    //   arguments: {'sessionId': course.id},
+                    // ),
                   ),
                 );
               },

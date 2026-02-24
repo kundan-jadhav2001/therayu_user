@@ -29,7 +29,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:therayu_user/models/yoga_models.dart'; // [BACKEND] SessionDetailsModel
-import 'package:therayu_user/services/yoga_api_service.dart'; // [BACKEND] YogaApiService
+import 'package:therayu_user/services/yoga_service.dart'; // [BACKEND] YogaApiService
 import 'package:therayu_user/utils/colors.dart';
 
 // [BACKEND] Changed to StatefulWidget to hold loading/error/data state
@@ -231,8 +231,10 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
               top: 12,
               right: 0,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(primaryColor).withAlpha(180),
                   borderRadius: const BorderRadius.only(
@@ -261,7 +263,7 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
                     const SizedBox(width: 4),
                     // [BACKEND] totalReviews replaces hardcoded "30 Reviews"
                     Text(
-                      "[${session.totalReviews ?? 0} Reviews]",
+                      "[${session.rating ?? 0} Reviews]",
                       style: const TextStyle(
                         color: Color(0xFFFFFFFF),
                         fontSize: 10,
@@ -279,8 +281,7 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
             bottom: 64,
             left: 0,
             child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 32, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 4),
               decoration: const BoxDecoration(
                 color: Color(0xFF1A3B47),
                 borderRadius: BorderRadius.only(
@@ -306,8 +307,7 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
             left: 0,
             right: 0,
             child: Container(
-              padding:
-                  const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
               decoration: const BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.only(
@@ -366,7 +366,8 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
   Widget _buildCourseDescription(SessionDetailsModel session) {
     return Text(
       session.description.isNotEmpty
-          ? session.description // [BACKEND]
+          ? session
+                .description // [BACKEND]
           : "No description available.",
       style: const TextStyle(
         fontFamily: 'PoppinsRegular',
@@ -482,21 +483,26 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const Text(
+          "No class breakdown available.",
+          style: TextStyle(color: Colors.grey, fontSize: 13),
+        ),
         const SizedBox(height: 16),
-        if (session.classes.isEmpty)
-          const Text(
-            "No class breakdown available.",
-            style: TextStyle(color: Colors.grey, fontSize: 13),
-          )
-        else
-          ...session.classes.map(
-            (cls) => _buildClassItem(
-              title: cls.title, // [BACKEND]
-              instructor: cls.instructor ?? (session.instructorFullName ?? 'Unknown'),
-              duration: cls.readableDuration, // [BACKEND]
-              level: cls.level ?? session.difficultyLevel, // [BACKEND]
-            ),
-          ),
+        // if (session.classes.isEmpty)
+        //   const Text(
+        //     "No class breakdown available.",
+        //     style: TextStyle(color: Colors.grey, fontSize: 13),
+        //   )
+        // else
+        //   ...session.classes.map(
+        //     (cls) => _buildClassItem(
+        //       title: cls.title, // [BACKEND]
+        //       instructor:
+        //           cls.instructor ?? (session.instructorFullName ?? 'Unknown'),
+        //       duration: cls.readableDuration, // [BACKEND]
+        //       level: cls.level ?? session.difficultyLevel, // [BACKEND]
+        //     ),
+        //   ),
       ],
     );
   }
@@ -576,8 +582,7 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
         style: FilledButton.styleFrom(
           foregroundColor: const Color(0xFFFFFFFF),
           backgroundColor: const Color(secondaryColor),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           minimumSize: const Size(0, 30),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),

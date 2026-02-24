@@ -41,7 +41,7 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
       theme: AppConstant.themeData,
-      initialRoute: "/",
+      initialRoute: "course_details",
       routes: {
         '/': (context) => const SplashScreen(),
         'login': (context) => const Login(),
@@ -56,8 +56,8 @@ class MyApp extends StatelessWidget {
         'feedback': (context) => const FeedbackPage(),
         'about_app': (context) => const AboutAppPage(),
         'help_center': (context) => const HelpCenterPage(),
-  // "onboarding": (context) => OnboardingScreen(),
 
+        // "onboarding": (context) => OnboardingScreen(),
       },
     );
   }
