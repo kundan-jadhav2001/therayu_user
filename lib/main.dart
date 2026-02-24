@@ -14,6 +14,9 @@ import 'pages/screens/bottom_nav_bar.dart';
 import 'pages/screens/splash_screen.dart';
 import 'pages/screens/yoga_main_components/course_details_screen.dart';
 import 'pages/screens/yoga_main_screen.dart';
+import 'feedback_page.dart';
+import 'about_app_page.dart';
+import 'pages/screens/home_page.dart';
 import 'pages/screens/feedback_page.dart';
 import 'pages/screens/about_app_page.dart';
 
@@ -41,7 +44,7 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
       theme: AppConstant.themeData,
-      initialRoute: "course_details",
+      initialRoute: "/",
       routes: {
         '/': (context) => const SplashScreen(),
         'login': (context) => const Login(),
@@ -55,8 +58,8 @@ class MyApp extends StatelessWidget {
         'user_profile': (context) => const UserProfileMainScreen(),
         'feedback': (context) => const FeedbackPage(),
         'about_app': (context) => const AboutAppPage(),
+        'home_page': (context) => const HomePage(),
         'help_center': (context) => const HelpCenterPage(),
-
         // "onboarding": (context) => OnboardingScreen(),
       },
     );
