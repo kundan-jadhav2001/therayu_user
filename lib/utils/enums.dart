@@ -6,6 +6,7 @@ enum ExerciseLevel { beginner, intermediate, advanced }
 enum Consultation { online, inPerson }
 enum AppointmentMode { homeConsult, videoConsult, onlineGroup, labVisit }
 enum AppointmentStatus { confirmed, reschedule, cancelled }
+enum TreatmentMode { inPerson, videoSession, hybrid }
 
 extension CourseLevelX on CourseLevel {
   String get displayName {
@@ -90,6 +91,19 @@ extension AppointmentStatusX on AppointmentStatus {
         return 'Reschedule';
       case AppointmentStatus.cancelled:
         return 'Cancelled';
+    }
+  }
+}
+
+extension TreatmentModeX on TreatmentMode {
+  String get displayName {
+    switch (this) {
+      case TreatmentMode.inPerson:
+        return 'In-Person';
+      case TreatmentMode.videoSession:
+        return 'Video Sessions';
+      case TreatmentMode.hybrid:
+        return 'Hybrid';
     }
   }
 }

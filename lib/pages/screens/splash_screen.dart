@@ -80,39 +80,47 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   void redirectLogic() async {
-    FlutterSecureStorage storage = FlutterSecureStorage();
-    String? tokenExpiry = await storage.read(key: 'expiresIn');
-    debugPrint("token expiry : $tokenExpiry");
-    // if no token available then go to login
-    if (tokenExpiry == null) {
-      if (mounted) Navigator.pushReplacementNamed(context, 'login');
-    }
-    // if token is valid
-    else if (await UserService().isTokenValid()) {
-      debugPrint("token is valid");
-      // user id available means user had created his profile redirect to home else redirect to create profile page
-      if (await storage.read(key: "userId") != null) {
-        if (mounted) {
-          Navigator.pushReplacementNamed(context, 'home');
-        }
-      } else {
-        if (mounted) {
-          Navigator.pushReplacementNamed(context, 'onboarding');
-        }
-      }
+  FlutterSecureStorage storage = FlutterSecureStorage();
+  String? tokenExpiry = await storage.read(key: 'expiresIn');
+  debugPrint("token expiry : $tokenExpiry");
 
-      //requesting access token
-    } else if (await storage.read(key: "refreshToken") != null) {
-      if (!mounted) return;
-      if (await AuthApis().getNewAccessToken(context: context) == 200) {
-        redirectLogic();
-      } else {
-        if (mounted) Navigator.pushReplacementNamed(context, 'login');
-      }
+  if (tokenExpiry == null) {
+    if (mounted) {
+      Navigator.pushReplacementNamed(context, 'login');
+    }
+    return;
+  }
+
+  if (await UserService().isTokenValid()) {
+    debugPrint("token is valid");
+
+    String? userId = await storage.read(key: "userId");
+
+    if (mounted) {
+      Navigator.pushReplacementNamed(
+        context,
+        userId != null ? 'home' : 'login',
+      );
+    }
+    return;
+  }
+
+  String? refreshToken = await storage.read(key: "refreshToken");
+
+  if (refreshToken != null) {
+    if (await AuthApis().getNewAccessToken(context: context) == 200) {
+      redirectLogic();
     } else {
-      if (mounted) Navigator.pushReplacementNamed(context, 'login');
+      if (mounted) {
+        Navigator.pushReplacementNamed(context, 'login');
+      }
+    }
+  } else {
+    if (mounted) {
+      Navigator.pushReplacementNamed(context, 'login');
     }
   }
+}
 
   @override
   void dispose() {

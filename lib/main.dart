@@ -3,8 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:therayu_user/auth/login.dart';
 import 'package:therayu_user/auth/signup.dart';
 import 'package:therayu_user/auth/verify_otp.dart';
-import 'package:therayu_user/help_center_page.dart';
+import 'package:therayu_user/pages/screens/help_center_page.dart';
 import 'package:therayu_user/pages/screens/instructor_profile_screen.dart';
+import 'package:therayu_user/pages/screens/user_profile_main_screen.dart';
 import 'package:therayu_user/utils/constants.dart';
 import 'blocs/schedule/schedule_bloc.dart';
 import 'blocs/schedule/schedule_event.dart';
@@ -16,12 +17,17 @@ import 'pages/screens/yoga_main_screen.dart';
 import 'feedback_page.dart';
 import 'about_app_page.dart';
 import 'pages/screens/home_page.dart';
+import 'pages/screens/feedback_page.dart';
+import 'pages/screens/about_app_page.dart';
 
 void main() {
   runApp(
     MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => ScheduleBloc()..add(LoadSchedule())),
+        BlocProvider(
+          create: (_) => ScheduleBloc()..add(LoadSchedule()),
+          lazy: true,
+        ),
       ],
       child: const MyApp(),
     ),
@@ -38,7 +44,7 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
       theme: AppConstant.themeData,
-      initialRoute: "home_page",
+      initialRoute: "/",
       routes: {
         '/': (context) => const SplashScreen(),
         'login': (context) => const Login(),
@@ -49,9 +55,12 @@ class MyApp extends StatelessWidget {
         'instructor_profile': (context) => const InstructorProfileScreen(),
         'course_details': (context) => const CourseDetailsScreen(),
         'book_appointment': (context) => const BookAppointmentScreen(),
+        'user_profile': (context) => const UserProfileMainScreen(),
         'feedback': (context) => const FeedbackPage(),
         'about_app': (context) => const AboutAppPage(),
         'home_page': (context) => const HomePage(),
+        'help_center': (context) => const HelpCenterPage(),
+        // "onboarding": (context) => OnboardingScreen(),
       },
     );
   }
