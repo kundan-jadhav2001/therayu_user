@@ -1,22 +1,23 @@
-import 'package:therayu_user/models/patient_profile_data.dart';
+import 'package:flutter/material.dart';
+import 'package:therayu_user/models/create_user_profile.dart';
 
 abstract class PatientProfileEvent {}
 
 // Step 1 - Personal Information
 class UpdatePersonalInfo extends PatientProfileEvent {
-  final PatientProfileData personalData;
+  final UserProfileData personalData;
   UpdatePersonalInfo(this.personalData);
 }
 
 // Step 2 - Contact Information
 class UpdateContactInfo extends PatientProfileEvent {
-  final PatientProfileData contactData;
+  final UserProfileData contactData;
   UpdateContactInfo(this.contactData);
 }
 
 // Step 3 - Medical Background
 class UpdateMedicalInfo extends PatientProfileEvent {
-  final PatientProfileData medicalData;
+  final UserProfileData medicalData;
   UpdateMedicalInfo(this.medicalData);
 }
 
@@ -33,4 +34,8 @@ class UpdateProfileImage extends PatientProfileEvent {
 }
 
 // Submit Profile
-class SubmitProfile extends PatientProfileEvent {}
+class SubmitProfile extends PatientProfileEvent {
+  final BuildContext context;
+
+  SubmitProfile({required this.context});
+}

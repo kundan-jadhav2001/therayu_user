@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:therayu_user/models/patient_profile_data.dart';
+import 'package:therayu_user/models/create_user_profile.dart';
 
 abstract class PatientProfileState extends Equatable {
   const PatientProfileState();
@@ -14,20 +14,14 @@ class PatientProfileLoading extends PatientProfileState {}
 
 class PatientProfileLoaded extends PatientProfileState {
   final int stepIndex;
-  final PatientProfileData data;
+  final UserProfileData data;
 
-  const PatientProfileLoaded({
-    required this.stepIndex,
-    required this.data,
-  });
+  const PatientProfileLoaded({required this.stepIndex, required this.data});
 
   @override
   List<Object> get props => [stepIndex, data];
 
-  PatientProfileLoaded copyWith({
-    int? stepIndex,
-    PatientProfileData? data,
-  }) {
+  PatientProfileLoaded copyWith({int? stepIndex, UserProfileData? data}) {
     return PatientProfileLoaded(
       stepIndex: stepIndex ?? this.stepIndex,
       data: data ?? this.data,
@@ -44,7 +38,7 @@ class PatientProfileError extends PatientProfileState {
 }
 
 class PatientProfileSubmitted extends PatientProfileState {
-  final PatientProfileData data;
+  final String data;
   const PatientProfileSubmitted({required this.data});
 
   @override

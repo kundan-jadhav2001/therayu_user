@@ -17,10 +17,10 @@ dependencies:
   intl: ^0.20.2
   connectivity_plus: ^7.0.0
   flutter_secure_storage: ^10.0.0
-  http: ^1.6.0
   percent_indicator: ^4.2.5
   font_awesome_flutter: ^10.7.0
   assets: ^0.0.2
+  image_picker: ^1.2.0
 
 dev_dependencies:
   flutter_test:

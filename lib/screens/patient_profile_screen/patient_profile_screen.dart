@@ -27,13 +27,10 @@ class _PatientProfileBody extends StatelessWidget {
       listener: (context, state) {
         if (state is PatientProfileError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-              backgroundColor: Colors.red,
-            ),
+            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
           );
         }
-        
+
         if (state is PatientProfileSubmitted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -58,18 +55,15 @@ class _PatientProfileBody extends StatelessWidget {
               return PatientProfileStep1Personal();
             case 1:
               return PatientProfileStep2Contact();
-            case 2:
-              return PatientProfileStep3Medical();
+            //will be added in MVP 2
+            // case 2:
+            //   return PatientProfileStep3Medical();
             default:
-              return const Center(child: Text('Profile Complete'));
+              return PatientProfileStep1Personal();
           }
         }
-
-        return const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        );
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
       },
     );
   }
 }
-

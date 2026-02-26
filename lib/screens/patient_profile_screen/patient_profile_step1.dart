@@ -1,12 +1,15 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:therayu_user/blocs/patient_profile/patient_profile_bloc.dart';
 import 'package:therayu_user/blocs/patient_profile/patient_profile_event.dart';
 import 'package:therayu_user/blocs/patient_profile/patient_profile_state.dart';
 import 'package:therayu_user/components/assesssment_navigations.dart';
 import 'package:therayu_user/components/form_components.dart';
 import 'package:therayu_user/components/step_indicator.dart';
-import 'package:therayu_user/models/patient_profile_data.dart';
+import 'package:therayu_user/models/create_user_profile.dart';
 import 'package:therayu_user/utils/colors.dart';
 
 class PatientProfileStep1Personal extends StatefulWidget {
@@ -24,8 +27,37 @@ class _PatientProfileStep1PersonalState
   late TextEditingController _firstNameController;
   late TextEditingController _middleNameController;
   late TextEditingController _lastNameController;
-  late TextEditingController _ageController;
+  late TextEditingController _dobController;
   String? _gender;
+  DateTime? _dateOfBirth;
+  File? _profileImage;
+
+  Future<File?> _pickImage() async {
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+
+      if (image != null) {
+        return File(image.path);
+      }
+    } catch (e) {
+      if (!mounted) return null;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error picking image: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+
+    return null;
+  }
 
   @override
   void initState() {
@@ -39,15 +71,15 @@ class _PatientProfileStep1PersonalState
         text: data.middleName ?? '',
       );
       _lastNameController = TextEditingController(text: data.lastName ?? '');
-      _ageController = TextEditingController(
-        text: data.age != null ? data.age.toString() : '',
+      _dobController = TextEditingController(
+        text: data.dob != null ? data.dob.toString() : '',
       );
       _gender = data.gender;
     } else {
       _firstNameController = TextEditingController();
       _middleNameController = TextEditingController();
       _lastNameController = TextEditingController();
-      _ageController = TextEditingController();
+      _dobController = TextEditingController();
     }
   }
 
@@ -56,7 +88,7 @@ class _PatientProfileStep1PersonalState
     _firstNameController.dispose();
     _middleNameController.dispose();
     _lastNameController.dispose();
-    _ageController.dispose();
+    _dobController.dispose();
     super.dispose();
   }
 
@@ -65,11 +97,11 @@ class _PatientProfileStep1PersonalState
       final bloc = context.read<PatientProfileBloc>();
       bloc.add(
         UpdatePersonalInfo(
-          PatientProfileData(
+          UserProfileData(
             firstName: _firstNameController.text,
             middleName: _middleNameController.text,
             lastName: _lastNameController.text,
-            age: int.tryParse(_ageController.text),
+            dob: _dateOfBirth,
             gender: _gender,
           ),
         ),
@@ -89,19 +121,6 @@ class _PatientProfileStep1PersonalState
           icon: const Icon(Icons.close, color: Color(primaryColor)),
           onPressed: () => Navigator.pop(context),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'Skip',
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 16,
-                color: Color(primaryColor),
-              ),
-            ),
-          ),
-        ],
       ),
       body: Form(
         key: _formKey,
@@ -109,7 +128,7 @@ class _PatientProfileStep1PersonalState
           children: [
             StepIndicator(
               currentStep: 1,
-              totalSteps: 3,
+              totalSteps: 2,
               onStepTapped: (stepIndex) {
                 context.read<PatientProfileBloc>().add(GoToStep(stepIndex));
               },
@@ -121,83 +140,128 @@ class _PatientProfileStep1PersonalState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     //header
-                      const Text(
-                        'Personal Information',
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15,
-                          letterSpacing: -0.32,
-                          color: Color(primaryColor),
-                        ),
+                    const Text(
+                      'Personal Information',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        letterSpacing: -0.32,
+                        color: Color(primaryColor),
+                      ),
                     ),
-                    const SizedBox(height: 46),
+                    const SizedBox(height: 20),
 
                     // Profile Image
+                    // Center(
+                    //   child: Column(
+                    //     children: [
+                    //       GestureDetector(
+                    //         onTap: () {
+                    //           // implement image picker
+                    //           // final imagePath = await ImagePicker...
+                    //           // context.read<PatientProfileBloc>().add(
+                    //           //   UpdateProfileImage(imagePath)
+                    //           // );
+                    //         },
+                    //         child: Container(
+                    //           width: 121,
+                    //           height: 121,
+                    //           decoration: BoxDecoration(
+                    //             color: const Color(0xFFF0F0F0),
+                    //             shape: BoxShape.circle,
+                    //             border: Border.all(
+                    //               color: const Color(0xFFE0E0E0),
+                    //               width: 2,
+                    //             ),
+                    //           ),
+                    //           child: const Icon(
+                    //             Icons.image_outlined,
+                    //             size: 27.75,
+                    //             color: Colors.black,
+                    //           ),
+                    //         ),
+                    //       ),
+
+                    //       // add image label
+                    //       Row(
+                    //         mainAxisAlignment: MainAxisAlignment.center,
+                    //         children: [
+                    //           const Text(
+                    //             'Add image',
+                    //             style: TextStyle(
+                    //               fontFamily: 'Poppins',
+                    //               fontWeight: FontWeight.w400,
+                    //               fontSize: 15,
+                    //               letterSpacing: -0.32,
+                    //               color: Color(primaryColor),
+                    //             ),
+                    //           ),
+                    //           const SizedBox(width: 4),
+                    //           //add imae icon
+                    //           Container(
+                    //             width: 15.83,
+                    //             height: 15.83,
+                    //             decoration: BoxDecoration(
+                    //               color: Colors.white,
+                    //               shape: BoxShape.circle,
+                    //               border: Border.all(
+                    //                 color: Colors.black,
+                    //                 width: 1,
+                    //               ),
+                    //             ),
+                    //             child: const Icon(
+                    //               Icons.add,
+                    //               size: 14,
+                    //               color: Colors.black,
+                    //             ),
+                    //           ),
+                    //         ],
+                    //       ),
+                    //     ],
+                    //   ),
+                    // ),
                     Center(
                       child: Column(
                         children: [
-                          GestureDetector(
-                            onTap: () {
-                              // implement image picker
-                              // final imagePath = await ImagePicker...
-                              // context.read<PatientProfileBloc>().add(
-                              //   UpdateProfileImage(imagePath)
-                              // );
-                            },
-                            child: Container(
-                              width: 121,
-                              height: 121,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF0F0F0),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: const Color(0xFFE0E0E0),
-                                  width: 2,
-                                ),
-                              ),
-                              child: const Icon(
-                                Icons.image_outlined,
-                                size: 27.75,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-
-                          // add image label
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Text(
-                                'Add image',
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 15,
-                                  letterSpacing: -0.32,
-                                  color: Color(primaryColor),
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              //add imae icon
-                              Container(
-                                width: 15.83,
-                                height: 15.83,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
+                          CircleAvatar(
+                            backgroundColor: const Color(0xFFD9D9D9),
+                            radius: 60,
+                            backgroundImage: _profileImage != null
+                                ? FileImage(_profileImage!)
+                                : null,
+                            child: _profileImage == null
+                                ? const Icon(
+                                    Icons.image_outlined,
+                                    size: 50,
                                     color: Colors.black,
-                                    width: 1,
+                                  )
+                                : null,
+                          ),
+                          InkWell(
+                            onTap: () async {
+                              final File? imageFile = await _pickImage();
+                              if (imageFile != null) {
+                                setState(() {
+                                  _profileImage = imageFile;
+                                });
+                              }
+                            },
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  "Add image",
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w400,
+                                    height: 15 / 22,
                                   ),
                                 ),
-                                child: const Icon(
-                                  Icons.add,
-                                  size: 14,
-                                  color: Colors.black,
-                                ),
-                              ),
-                            ],
+                                SizedBox(width: 3),
+                                Icon(Icons.add_circle_outline_outlined),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -206,18 +270,21 @@ class _PatientProfileStep1PersonalState
 
                     //container for form fields
                     Container(
-                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 9.59),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 16,
+                        horizontal: 9.59,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: const [
                           BoxShadow(
-                            color: Color(0x170A3547), 
+                            color: Color(0x170A3547),
                             blurRadius: 18,
                             offset: Offset(3, 4),
                           ),
                           BoxShadow(
-                            color: Color(0x170A3547), 
+                            color: Color(0x170A3547),
                             blurRadius: 18,
                             offset: Offset(-3, 0),
                           ),
@@ -255,17 +322,32 @@ class _PatientProfileStep1PersonalState
                           ),
                           const SizedBox(height: 20),
 
-                          LabeledTextField(
-                            label: 'Age',
-                            controller: _ageController,
-                            hint: '20',
-                            keyboardType: TextInputType.number,
-                            validator: (v) {
-                              if (v == null || v.isEmpty) return "Required";
-                              final n = int.tryParse(v);
-                              if (n == null || n < 0) return "Invalid age";
-                              return null;
+                          // DOB selector
+                          InkWell(
+                            onTap: () async {
+                              final date = await showDatePicker(
+                                context: context,
+                                initialDate: _dateOfBirth ?? DateTime.now(),
+                                firstDate: DateTime(1900),
+                                lastDate: DateTime.now(),
+                              );
+                              if (date != null) {
+                                setState(() {
+                                  _dateOfBirth = date;
+                                  _dobController.text =
+                                      '${_dateOfBirth?.day}/${_dateOfBirth?.month}/${_dateOfBirth?.year}';
+                                });
+                              }
                             },
+                            child: LabeledTextField(
+                              label: "Date of Birth",
+                              controller: _dobController,
+                              hint: 'Select Date',
+                              enabled: false,
+                              validator: (v) => v == null || v.trim().isEmpty
+                                  ? "Required"
+                                  : null,
+                            ),
                           ),
                           const SizedBox(height: 24),
 

@@ -1,26 +1,21 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:therayu_user/blocs/patient_profile/patient_profile_event.dart';
 import 'package:therayu_user/blocs/patient_profile/patient_profile_state.dart';
-import 'package:therayu_user/models/patient_profile_data.dart';
-import 'package:therayu_user/repositories/patient_profile_repository.dart';
+import 'package:therayu_user/blocs/user_profile/user_profile_state.dart';
+import 'package:therayu_user/models/create_user_profile.dart';
 import 'package:therayu_user/services/api_service.dart';
 
-class PatientProfileBloc extends Bloc<PatientProfileEvent, PatientProfileState> {
-  final PatientProfileRepository _repository;
+class PatientProfileBloc
+    extends Bloc<PatientProfileEvent, PatientProfileState> {
+  final ApiService _apiService = ApiService();
 
-  PatientProfileBloc({PatientProfileRepository? repository})
-      : _repository = repository ?? PatientProfileRepository(),
-        super(
-          const PatientProfileLoaded(
-            stepIndex: 0,
-            data: PatientProfileData(),
-          ),
-        ) {
+  PatientProfileBloc()
+    : super(const PatientProfileLoaded(stepIndex: 0, data: UserProfileData())) {
     // Register event handlers
     on<UpdatePersonalInfo>(_onUpdatePersonalInfo);
     on<UpdateContactInfo>(_onUpdateContactInfo);
     on<UpdateMedicalInfo>(_onUpdateMedicalInfo);
-    on<UpdateProfileImage>(_onUpdateProfileImage);
     on<GoToStep>(_onGoToStep);
     on<SubmitProfile>(_onSubmitProfile);
   }
@@ -29,7 +24,7 @@ class PatientProfileBloc extends Bloc<PatientProfileEvent, PatientProfileState> 
   void _safeUpdateState<T extends PatientProfileEvent>(
     T event,
     Emitter<PatientProfileState> emit,
-    PatientProfileData Function(PatientProfileData) updateFunction,
+    UserProfileData Function(UserProfileData) updateFunction,
     String errorMessage,
   ) {
     final currentState = state;
@@ -57,8 +52,9 @@ class PatientProfileBloc extends Bloc<PatientProfileEvent, PatientProfileState> 
         firstName: event.personalData.firstName,
         middleName: event.personalData.middleName,
         lastName: event.personalData.lastName,
-        age: event.personalData.age,
+        dob: event.personalData.dob,
         gender: event.personalData.gender,
+        occupation: event.personalData.occupation,
       ),
       'Failed to update personal information',
     );
@@ -73,11 +69,9 @@ class PatientProfileBloc extends Bloc<PatientProfileEvent, PatientProfileState> 
       event,
       emit,
       (data) => data.copyWith(
-        phoneNumber: event.contactData.phoneNumber,
-        emailId: event.contactData.emailId,
-        address: event.contactData.address,
-        emergencyContactName: event.contactData.emergencyContactName,
-        emergencyContactNumber: event.contactData.emergencyContactNumber,
+        addressLine1: event.contactData.addressLine1,
+        addressLine2: event.contactData.addressLine2,
+        cityId: event.contactData.cityId,
       ),
       'Failed to update contact information',
     );
@@ -88,52 +82,33 @@ class PatientProfileBloc extends Bloc<PatientProfileEvent, PatientProfileState> 
     UpdateMedicalInfo event,
     Emitter<PatientProfileState> emit,
   ) {
-    _safeUpdateState(
-      event,
-      emit,
-      (data) {
-        final updatedData = data.copyWith(
-          bloodGroup: event.medicalData.bloodGroup,
-          heightCm: event.medicalData.heightCm,
-          weightKg: event.medicalData.weightKg,
-          currentMedication: event.medicalData.currentMedication,
-          pastSurgeries: event.medicalData.pastSurgeries,
-        );
+    // _safeUpdateState(event, emit, (data) {
+    //   final updatedData = data.copyWith(
+    //     bloodGroup: event.medicalData.bloodGroup,
+    //     heightCm: event.medicalData.heightCm,
+    //     weightKg: event.medicalData.weightKg,
+    //     currentMedication: event.medicalData.currentMedication,
+    //     pastSurgeries: event.medicalData.pastSurgeries,
+    //   );
 
-        // Calculate and set BMI
-        final calculatedBMI = updatedData.calculateBMI();
-        return updatedData.copyWith(bmi: calculatedBMI);
-      },
-      'Failed to update medical information',
-    );
-  }
-
-  // Update Profile Image
-  void _onUpdateProfileImage(
-    UpdateProfileImage event,
-    Emitter<PatientProfileState> emit,
-  ) {
-    _safeUpdateState(
-      event,
-      emit,
-      (data) => data.copyWith(profileImagePath: event.imagePath),
-      'Failed to update profile image',
-    );
+    //   // Calculate and set BMI
+    //   final calculatedBMI = updatedData.calculateBMI();
+    //   return updatedData.copyWith(bmi: calculatedBMI);
+    // }, 'Failed to update medical information');
   }
 
   // Navigation
-  void _onGoToStep(
-    GoToStep event,
-    Emitter<PatientProfileState> emit,
-  ) {
+  void _onGoToStep(GoToStep event, Emitter<PatientProfileState> emit) {
     final currentState = state;
     if (currentState is! PatientProfileLoaded) return;
 
     try {
       if (event.stepIndex < 0 || event.stepIndex > 2) {
-        emit(PatientProfileError(
-          message: 'Invalid step index: ${event.stepIndex}',
-        ));
+        emit(
+          PatientProfileError(
+            message: 'Invalid step index: ${event.stepIndex}',
+          ),
+        );
         emit(currentState);
         return;
       }
@@ -146,7 +121,7 @@ class PatientProfileBloc extends Bloc<PatientProfileEvent, PatientProfileState> 
   }
 
   // submit profile
-  
+
   Future<void> _onSubmitProfile(
     SubmitProfile event,
     Emitter<PatientProfileState> emit,
@@ -158,40 +133,42 @@ class PatientProfileBloc extends Bloc<PatientProfileEvent, PatientProfileState> 
       // Show loading state
       emit(PatientProfileLoading());
 
-      // Calculate final BMI if not already set
       final data = currentState.data;
-      final finalBmi = data.bmi ?? data.calculateBMI();
-      final completeData = data.copyWith(bmi: finalBmi);
 
       // Submit to backend API
-      final userId = await _repository.submitProfile(completeData);
+      final response = await _apiService.createPatientProfile(data);
 
-      // Show success state with user ID
-      emit(PatientProfileSubmitted(data: completeData));
-      
-      // Log success (optional)
-      print('---Profile submitted successfully! User ID: $userId');
-      
+      if (response.statusCode == 201) {
+        if (event.context.mounted) {
+          debugPrint("redirecting to home from create patient profile");
+          Navigator.pushNamedAndRemoveUntil(
+            event.context,
+            'home',
+            (Route<dynamic> route) => false,
+          );
+        }
+      } else {
+        emit(PatientProfileError(message: response.body));
+      }
     } on ApiException catch (e) {
       // Handle API-specific errors
-      emit(PatientProfileError(
-        message: e.message,
-      ));
-      
+      emit(PatientProfileError(message: e.message));
+
       // Restore previous state
       emit(currentState);
-      
     } catch (e) {
       // Handle unexpected errors
-      emit(PatientProfileError(
-        message: 'Failed to submit profile. Please try again.',
-      ));
-      
+      emit(
+        PatientProfileError(
+          message: 'Failed to submit profile. Please try again.',
+        ),
+      );
+
       // Restore previous state
       emit(currentState);
-      
+
       // Log error for debugging
-      print('---Profile submission error: $e');
+      debugPrint('---Profile submission error: $e');
     }
   }
 }

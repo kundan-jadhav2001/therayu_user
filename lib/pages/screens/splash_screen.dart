@@ -80,47 +80,72 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   void redirectLogic() async {
-  FlutterSecureStorage storage = FlutterSecureStorage();
-  String? tokenExpiry = await storage.read(key: 'expiresIn');
-  debugPrint("token expiry : $tokenExpiry");
+    FlutterSecureStorage storage = FlutterSecureStorage();
+    String? tokenExpiry = await storage.read(key: 'expiresIn');
+    debugPrint("token expiry : $tokenExpiry");
 
-  if (tokenExpiry == null) {
-    if (mounted) {
-      Navigator.pushReplacementNamed(context, 'login');
-    }
-    return;
-  }
-
-  if (await UserService().isTokenValid()) {
-    debugPrint("token is valid");
-
-    String? userId = await storage.read(key: "userId");
-
-    if (mounted) {
-      Navigator.pushReplacementNamed(
-        context,
-        userId != null ? 'home' : 'login',
-      );
-    }
-    return;
-  }
-
-  String? refreshToken = await storage.read(key: "refreshToken");
-
-  if (refreshToken != null) {
-    if (await AuthApis().getNewAccessToken(context: context) == 200) {
-      redirectLogic();
-    } else {
+    if (tokenExpiry == null) {
       if (mounted) {
         Navigator.pushReplacementNamed(context, 'login');
       }
+      return;
     }
-  } else {
+
+    // token is available and is valid
+    if (await UserService().isTokenValid()) {
+      debugPrint("token is valid");
+
+      String? userId = await storage.read(key: "userId");
+
+      // request server for user id from token
+      if (userId == null) {
+        debugPrint("requesting for user id");
+        int userIdResponse = await AuthApis().requestUserId(
+          accessToken: await storage.read(key: "accessToken") ?? "",
+        );
+        debugPrint("response from user id : $userIdResponse");
+
+        if (userIdResponse == 200) {
+          // Redirect to home page
+          if (context.mounted) {
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              'home',
+              (Route<dynamic> route) => false,
+            );
+          }
+        }
+        // user is sign up but not created profile
+        else if (userIdResponse == 400) {
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            'create_user',
+            (Route<dynamic> route) => false,
+          );
+        }
+      }
+
+      if (mounted) {
+        Navigator.pushReplacementNamed(
+          context,
+          userId != null ? 'home' : 'create_user',
+        );
+      }
+      return;
+    }
+
+    String? refreshToken = await storage.read(key: "refreshToken");
+
+    // get new access token from refresh token and check redirectLogic again
+    if (refreshToken != null) {
+      if (await AuthApis().getNewAccessToken(context: context) == 200) {
+        redirectLogic();
+      }
+    }
     if (mounted) {
       Navigator.pushReplacementNamed(context, 'login');
     }
   }
-}
 
   @override
   void dispose() {

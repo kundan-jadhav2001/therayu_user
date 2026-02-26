@@ -6,7 +6,7 @@ import 'package:therayu_user/blocs/patient_profile/patient_profile_state.dart';
 import 'package:therayu_user/components/assesssment_navigations.dart';
 import 'package:therayu_user/components/form_components.dart';
 import 'package:therayu_user/components/step_indicator.dart';
-import 'package:therayu_user/models/patient_profile_data.dart';
+import 'package:therayu_user/models/create_user_profile.dart';
 import 'package:therayu_user/utils/colors.dart';
 
 class PatientProfileStep2Contact extends StatefulWidget {
@@ -21,11 +21,9 @@ class _PatientProfileStep2ContactState
     extends State<PatientProfileStep2Contact> {
   final _formKey = GlobalKey<FormState>();
 
-  late TextEditingController _phoneController;
-  late TextEditingController _emailController;
-  late TextEditingController _addressController;
-  late TextEditingController _emergencyNameController;
-  late TextEditingController _emergencyContactController;
+  late TextEditingController _addressLine1Controller;
+  late TextEditingController _addressLine2Controller;
+  late int? _cityId;
 
   @override
   void initState() {
@@ -34,31 +32,23 @@ class _PatientProfileStep2ContactState
 
     if (state is PatientProfileLoaded) {
       final data = state.data;
-      _phoneController = TextEditingController(text: data.phoneNumber ?? '');
-      _emailController = TextEditingController(text: data.emailId ?? '');
-      _addressController = TextEditingController(text: data.address ?? '');
-      _emergencyNameController = TextEditingController(
-        text: data.emergencyContactName ?? '',
+      _addressLine1Controller = TextEditingController(
+        text: data.addressLine1 ?? '',
       );
-      _emergencyContactController = TextEditingController(
-        text: data.emergencyContactNumber ?? '',
+      _addressLine2Controller = TextEditingController(
+        text: data.addressLine2 ?? '',
       );
+      _cityId = data.cityId;
     } else {
-      _phoneController = TextEditingController();
-      _emailController = TextEditingController();
-      _addressController = TextEditingController();
-      _emergencyNameController = TextEditingController();
-      _emergencyContactController = TextEditingController();
+      _addressLine1Controller = TextEditingController();
+      _addressLine2Controller = TextEditingController();
     }
   }
 
   @override
   void dispose() {
-    _phoneController.dispose();
-    _emailController.dispose();
-    _addressController.dispose();
-    _emergencyNameController.dispose();
-    _emergencyContactController.dispose();
+    _addressLine1Controller.dispose();
+    _addressLine2Controller.dispose();
     super.dispose();
   }
 
@@ -67,16 +57,15 @@ class _PatientProfileStep2ContactState
       final bloc = context.read<PatientProfileBloc>();
       bloc.add(
         UpdateContactInfo(
-          PatientProfileData(
-            phoneNumber: _phoneController.text,
-            emailId: _emailController.text,
-            address: _addressController.text,
-            emergencyContactName: _emergencyNameController.text,
-            emergencyContactNumber: _emergencyContactController.text,
+          UserProfileData(
+            addressLine1: _addressLine1Controller.text,
+            addressLine2: _addressLine2Controller.text,
+            cityId: _cityId,
           ),
         ),
       );
-      bloc.add(GoToStep(2));
+      // bloc.add(GoToStep(2));
+      bloc.add(SubmitProfile(context: context));
     }
   }
 
@@ -95,19 +84,6 @@ class _PatientProfileStep2ContactState
           icon: const Icon(Icons.arrow_back, color: Color(primaryColor)),
           onPressed: _onBack,
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'Skip',
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 16,
-                color: Color(primaryColor),
-              ),
-            ),
-          ),
-        ],
       ),
       body: Form(
         key: _formKey,
@@ -115,7 +91,7 @@ class _PatientProfileStep2ContactState
           children: [
             StepIndicator(
               currentStep: 2,
-              totalSteps: 3,
+              totalSteps: 2,
               onStepTapped: (stepIndex) {
                 context.read<PatientProfileBloc>().add(GoToStep(stepIndex));
               },
@@ -138,18 +114,21 @@ class _PatientProfileStep2ContactState
                     ),
                     const SizedBox(height: 32),
                     Container(
-                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 9.59),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 16,
+                        horizontal: 9.59,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: const [
                           BoxShadow(
-                            color: Color(0x170A3547), 
+                            color: Color(0x170A3547),
                             blurRadius: 18,
                             offset: Offset(3, 4),
                           ),
                           BoxShadow(
-                            color: Color(0x170A3547), 
+                            color: Color(0x170A3547),
                             blurRadius: 18,
                             offset: Offset(-3, 0),
                           ),
@@ -160,51 +139,24 @@ class _PatientProfileStep2ContactState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           LabeledTextField(
-                            label: 'Phone Number',
-                            controller: _phoneController,
-                            hint: '1234567890',
-                            keyboardType: TextInputType.phone,
-                            validator: (v) => v == null || v.trim().isEmpty
-                                ? "Required"
-                                : null,
+                            label: "Address Line 1",
+                            controller: _addressLine1Controller,
+                          ),
+                          LabeledTextField(
+                            label: "Address Line 2",
+                            controller: _addressLine2Controller,
+                          ),
+                          DropdownButtonFormField(
+                            items: [
+                              DropdownMenuItem(value: 1, child: Text("Pune")),
+                              DropdownMenuItem(
+                                value: 104554,
+                                child: Text("Mumbai Central"),
+                              ),
+                            ],
+                            onChanged: (value) => _cityId = value,
                           ),
                           const SizedBox(height: 20),
-
-                          LabeledTextField(
-                            label: 'Email ID',
-                            controller: _emailController,
-                            hint: '@gmail.com',
-                            keyboardType: TextInputType.emailAddress,
-                            validator: (v) {
-                              if (v == null || v.isEmpty) return "Required";
-                              if (!v.contains('@')) return "Invalid email";
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 20),
-
-                          LabeledTextField(
-                            label: 'Address',
-                            controller: _addressController,
-                            hint: 'abcd',
-                            maxLines: 2,
-                            textAlignVertical: TextAlignVertical.top,
-                          ),
-                          const SizedBox(height: 20),
-
-                          LabeledTextField(
-                            label: 'Emergency Contact Name',
-                            controller: _emergencyNameController,
-                            hint: 'Name',
-                          ),
-                          const SizedBox(height: 20),
-
-                          LabeledTextField(
-                            label: 'Emergency Contact Number',
-                            controller: _emergencyContactController,
-                            hint: 'Name',
-                            keyboardType: TextInputType.phone,
-                          ),
                         ],
                       ),
                     ),

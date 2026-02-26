@@ -10,6 +10,7 @@ class LabeledTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final Widget? prefixIcon;
   final int maxLines;
+  final bool enabled;
 
   const LabeledTextField({
     super.key,
@@ -21,6 +22,7 @@ class LabeledTextField extends StatelessWidget {
     this.validator,
     this.prefixIcon,
     this.maxLines = 1,
+    this.enabled = true,
   });
 
   @override
@@ -44,6 +46,7 @@ class LabeledTextField extends StatelessWidget {
           maxLines: maxLines,
           validator: validator,
           textAlignVertical: textAlignVertical,
+          enabled: enabled,
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: TextStyle(
