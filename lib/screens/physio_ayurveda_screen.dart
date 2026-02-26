@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:therayu_user/pages/screens/doctor_details_main_screen.dart';
+import 'package:therayu_user/screens/doctor_details_main_screen.dart';
 import 'package:therayu_user/utils/colors.dart';
 import 'physio_ayurved_components/treatment_tab.dart';
 
@@ -382,7 +382,7 @@ class TopDoctorCard extends StatelessWidget {
     return InkWell(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => DoctorDetailsMainScreen())
+        MaterialPageRoute(builder: (context) => DoctorDetailsMainScreen()),
       ),
       borderRadius: BorderRadius.circular(12),
       child: Container(
@@ -407,9 +407,15 @@ class TopDoctorCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                CircleAvatar(radius: 18, backgroundImage: AssetImage(imagePath)),
+                CircleAvatar(
+                  radius: 18,
+                  backgroundImage: AssetImage(imagePath),
+                ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF2FB7B2),
                     borderRadius: BorderRadius.circular(8),

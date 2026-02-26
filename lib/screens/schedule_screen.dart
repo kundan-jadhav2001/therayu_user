@@ -5,10 +5,10 @@ import 'package:therayu_user/blocs/schedule/schedule_bloc.dart';
 import 'package:therayu_user/blocs/schedule/schedule_event.dart';
 import 'package:therayu_user/blocs/schedule/schedule_state.dart';
 import 'package:therayu_user/models/schedule_model.dart';
-import 'package:therayu_user/pages/screens/schedule_screen_components/all_schedule_screen.dart';
-import 'package:therayu_user/pages/screens/schedule_screen_components/doctor_schedule_screen.dart';
-import 'package:therayu_user/pages/screens/schedule_screen_components/lab_and_scans_schedule_screen.dart';
-import 'package:therayu_user/pages/screens/schedule_screen_components/yoga_schedule_screen.dart';
+import 'package:therayu_user/screens/schedule_screen_components/all_schedule_screen.dart';
+import 'package:therayu_user/screens/schedule_screen_components/doctor_schedule_screen.dart';
+import 'package:therayu_user/screens/schedule_screen_components/lab_and_scans_schedule_screen.dart';
+import 'package:therayu_user/screens/schedule_screen_components/yoga_schedule_screen.dart';
 import 'package:therayu_user/utils/colors.dart';
 
 class ScheduleScreen extends StatefulWidget {

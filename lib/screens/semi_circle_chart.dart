@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:therayu_user/pages/screens/semi_circle_chart.dart';
+import 'package:therayu_user/screens/semi_circle_chart.dart';
 
 class SemiCircleChart extends StatelessWidget {
   final double percentage; // 0 to 100

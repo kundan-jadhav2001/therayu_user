@@ -4,11 +4,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:therayu_user/blocs/user_profile/user_profile_bloc.dart';
 import 'package:therayu_user/blocs/user_profile/user_profile_event.dart';
 import 'package:therayu_user/blocs/user_profile/user_profile_state.dart';
-import 'package:therayu_user/pages/screens/user_profile_main_screen_components/user_profile_details_screen.dart';
-import 'package:therayu_user/pages/screens/user_profile_main_screen_components/user_profile_doctor_diagnosis_screen.dart';
-import 'package:therayu_user/pages/screens/user_profile_main_screen_components/user_profile_medical_reports_screen.dart';
-import 'package:therayu_user/pages/screens/user_profile_main_screen_components/user_profile_progress_update_screen.dart';
-import 'package:therayu_user/pages/screens/user_profile_main_screen_components/user_profile_treatment_plan_screen.dart';
+import 'package:therayu_user/screens/user_profile_main_screen_components/user_profile_details_screen.dart';
+import 'package:therayu_user/screens/user_profile_main_screen_components/user_profile_doctor_diagnosis_screen.dart';
+import 'package:therayu_user/screens/user_profile_main_screen_components/user_profile_medical_reports_screen.dart';
+import 'package:therayu_user/screens/user_profile_main_screen_components/user_profile_progress_update_screen.dart';
+import 'package:therayu_user/screens/user_profile_main_screen_components/user_profile_treatment_plan_screen.dart';
 import 'package:therayu_user/utils/colors.dart';
 
 class UserProfileMainScreen extends StatelessWidget {
@@ -41,7 +41,8 @@ class UserProfileMainScreen extends StatelessWidget {
         ),
         body: BlocBuilder<UserProfileBloc, UserProfileState>(
           builder: (context, state) {
-            final bool isLoading = state is UserProfileLoading || state is UserProfileInitial;
+            final bool isLoading =
+                state is UserProfileLoading || state is UserProfileInitial;
             final userProfile = state is UserProfileLoaded
                 ? state.userProfileModel
                 : null;

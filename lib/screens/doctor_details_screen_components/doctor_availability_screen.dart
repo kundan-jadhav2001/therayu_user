@@ -4,7 +4,7 @@ import 'package:therayu_user/components/loading_state/loading_details_state.dart
 import 'package:therayu_user/components/overview/clinic_section.dart';
 import 'package:therayu_user/components/select_date_and_time_widget.dart';
 import 'package:therayu_user/models/doctor_model.dart';
-import 'package:therayu_user/pages/screens/book_appointment_screen.dart';
+import 'package:therayu_user/screens/book_appointment_screen.dart';
 import 'package:therayu_user/utils/colors.dart';
 import 'package:therayu_user/utils/enums.dart';
 

@@ -4,9 +4,9 @@ import 'package:therayu_user/blocs/doctor/doctor_bloc.dart';
 import 'package:therayu_user/blocs/doctor/doctor_event.dart';
 import 'package:therayu_user/blocs/doctor/doctor_state.dart';
 import 'package:therayu_user/models/doctor_model.dart';
-import 'package:therayu_user/pages/screens/doctor_details_screen_components/doctor_availability_screen.dart';
-import 'package:therayu_user/pages/screens/doctor_details_screen_components/doctor_details_screen.dart';
-import 'package:therayu_user/pages/screens/doctor_details_screen_components/doctor_review_screen.dart';
+import 'package:therayu_user/screens/doctor_details_screen_components/doctor_availability_screen.dart';
+import 'package:therayu_user/screens/doctor_details_screen_components/doctor_details_screen.dart';
+import 'package:therayu_user/screens/doctor_details_screen_components/doctor_review_screen.dart';
 import 'package:therayu_user/utils/colors.dart';
 
 class DoctorDetailsMainScreen extends StatelessWidget {
