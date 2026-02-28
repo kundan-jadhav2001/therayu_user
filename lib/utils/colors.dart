@@ -15,3 +15,27 @@ const int actionBgColor = 0xFFEAF6F7;
 const int greyCardColor = 0xFFE0E0E0;
 const int headerBgColor = 0xFFDDF1F4;
 const int scaffoldBgColor = 0xFFF5F7F9;
+
+/// Brand
+const Color primary = Color(0xFF3FA5B1);
+
+/// Backgrounds
+const Color screenBackground = Color(0xFFF4F6F8);
+const Color cardBackground = Colors.white;
+
+/// Status Backgrounds
+const Color missedBg = Color(0xFFFFE5E5);
+const Color takenBg = Color(0xFFE6F4EA);
+const Color scheduledBg = Color(0xFFE9EEF2);
+
+/// Status Text
+const Color missedText = Colors.red;
+const Color takenText = Colors.green;
+const Color scheduledText = Colors.grey;
+
+/// Buttons
+const Color laterBg = Color(0xFFE6F4F6);
+const Color skipBg = Color(0xFFFFE5E5);
+
+/// Text
+const Color secondaryText = Colors.grey;

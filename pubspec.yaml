@@ -19,6 +19,7 @@ dependencies:
   http: ^1.6.0
   font_awesome_flutter: ^10.7.0
   assets: ^0.0.2
+  google_fonts: ^8.0.2
 
 dev_dependencies:
   flutter_test:
