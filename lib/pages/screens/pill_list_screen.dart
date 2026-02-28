@@ -910,8 +910,8 @@ class AnalogClockDial extends StatelessWidget {
       builder: (context, constraints) {
         final size = constraints.biggest;
 
-        final numberRadius = size.width * 0.36;
-        final handRadius = size.width * 0.30;
+        final numberRadius = size.width * 0.40;
+        final handRadius = size.width * 0.32;
 
         return GestureDetector(
           onPanStart: (d) => _handleTouch(d.localPosition, size),
@@ -921,42 +921,43 @@ class AnalogClockDial extends StatelessWidget {
             children: [
               /// Background Circle
               Container(
-                width: size.width * 0.8,
-                height: size.width * 0.8,
+                width: size.width,
+                height: size.width,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   color: Color(0xFFF1F1F1),
                 ),
               ),
 
-              /// Numbers
-              if (selectingHour)
-                ...List.generate(12, (index) {
-                  final angle = (2 * pi / 12) * index - pi / 2;
+              /// Numbers (Hour + Minute)
+              ...List.generate(12, (index) {
+                final angle = (2 * pi / 12) * index - pi / 2;
 
-                  final number = index == 0 ? 12 : index;
+                final displayNumber = selectingHour
+                    ? (index == 0 ? 12 : index)
+                    : (index * 5);
 
-                  return Transform.translate(
-                    offset: Offset(
-                      numberRadius * cos(angle),
-                      numberRadius * sin(angle),
-                    ),
-                    child: SizedBox(
-                      width: 36,
-                      height: 36,
-                      child: Center(
-                        child: Text(
-                          "$number",
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
-                          ),
+                return Transform.translate(
+                  offset: Offset(
+                    numberRadius * cos(angle),
+                    numberRadius * sin(angle),
+                  ),
+                  child: SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: Center(
+                      child: Text(
+                        "$displayNumber",
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black, // ← STEP 5 HERE
                         ),
                       ),
                     ),
-                  );
-                }),
+                  ),
+                );
+              }),
 
               /// Hand
               CustomPaint(
@@ -1028,7 +1029,7 @@ class _HandPainter extends CustomPainter {
 
     final circlePaint = Paint()..color = const Color(0xFF0E8C7E);
 
-    canvas.drawCircle(end, 14, circlePaint);
+    canvas.drawCircle(end, 12, circlePaint);
   }
 
   @override
