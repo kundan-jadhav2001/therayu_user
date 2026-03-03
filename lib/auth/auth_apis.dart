@@ -3,11 +3,9 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:therayu_user/utils/constants.dart';
 
 class AuthApis {
-  // android emulator localhost
-  final baseUrl = 'http://10.0.2.2:8081/admin/auth';
-
   final FlutterSecureStorage storage = const FlutterSecureStorage();
   final Duration requestTimeoutDuration = const Duration(seconds: 10);
 
@@ -49,13 +47,15 @@ class AuthApis {
     };
 
     final jsonBody = json.encode(body);
-    debugPrint("---Calling $baseUrl/request-otp");
+    debugPrint(
+      "---Calling ${AppConstant.baseAdminUrl}}/admin/auth/request-otp",
+    );
     debugPrint("---Request body: $jsonBody");
 
     try {
       final http.Response response = await http
           .post(
-            Uri.parse('$baseUrl/request-otp'),
+            Uri.parse('${AppConstant.baseAdminUrl}/admin/auth/request-otp'),
             headers: {'Content-Type': 'application/json'},
             body: jsonBody,
           )
@@ -129,13 +129,13 @@ class AuthApis {
     };
 
     final jsonBody = json.encode(body);
-    debugPrint("---Calling $baseUrl/signup");
+    debugPrint("---Calling ${AppConstant.baseAdminUrl}/admin/auth/signup");
     debugPrint("---Request body: $jsonBody");
 
     try {
       final http.Response response = await http
           .post(
-            Uri.parse('$baseUrl/signup'),
+            Uri.parse('${AppConstant.baseAdminUrl}/admin/auth/signup'),
             headers: {'Content-Type': 'application/json'},
             body: jsonBody,
           )
@@ -236,13 +236,13 @@ class AuthApis {
     };
 
     final jsonBody = json.encode(body);
-    debugPrint("---Calling $baseUrl/signin");
+    debugPrint("---Calling ${AppConstant.baseAdminUrl}/admin/auth/signin");
     debugPrint("---Request body: $jsonBody");
 
     try {
       final http.Response response = await http
           .post(
-            Uri.parse('$baseUrl/signin'),
+            Uri.parse('${AppConstant.baseAdminUrl}/admin/auth/signin'),
             headers: {'Content-Type': 'application/json'},
             body: jsonBody,
           )
@@ -282,7 +282,7 @@ class AuthApis {
 
         _showSnackBar(
           context: context,
-          message: "✅ Login successful!",
+          message: "Login successful!",
           isSuccess: true,
         );
 
@@ -334,13 +334,13 @@ class AuthApis {
     final Map<String, String> body = {"refreshToken": refreshToken};
     final jsonBody = json.encode(body);
 
-    debugPrint("---Calling $baseUrl/refresh");
+    debugPrint("---Calling ${AppConstant.baseAdminUrl}/admin/auth/refresh");
     debugPrint("---Request body: $jsonBody");
 
     try {
       final http.Response response = await http
           .post(
-            Uri.parse('$baseUrl/refresh'),
+            Uri.parse('${AppConstant.baseAdminUrl}/admin/auth/refresh'),
             headers: {'Content-Type': 'application/json'},
             body: jsonBody,
           )
@@ -467,9 +467,7 @@ class AuthApis {
   Future<int> requestUserId({required String accessToken}) async {
     final http.Response userIdResponse = await http
         .get(
-          Uri.parse(
-            '${baseUrl.substring(0, (baseUrl.length - 5))}/user/get_id',
-          ),
+          Uri.parse('${AppConstant.baseAdminUrl}/admin/user/get_id'),
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer $accessToken',

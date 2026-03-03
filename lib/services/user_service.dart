@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:therayu_user/utils/constants.dart';
 
 class UserService {
-  static const String userBaseUrl = "${AppConstant.baseUrl}/api/user";
+  static const String userBaseUrl = "${AppConstant.baseUserUrl}/api/user";
   final FlutterSecureStorage storage = FlutterSecureStorage();
   final Duration requestTimeoutDuration = const Duration(seconds: 5);
 

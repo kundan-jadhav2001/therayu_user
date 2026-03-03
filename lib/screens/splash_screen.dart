@@ -81,6 +81,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   void redirectLogic() async {
     FlutterSecureStorage storage = FlutterSecureStorage();
+    debugPrint((await storage.readAll()).toString());
     String? tokenExpiry = await storage.read(key: 'expiresIn');
     debugPrint("token expiry : $tokenExpiry");
 

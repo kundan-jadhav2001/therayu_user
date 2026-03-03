@@ -27,6 +27,7 @@ class _PatientProfileStep1PersonalState
   late TextEditingController _firstNameController;
   late TextEditingController _middleNameController;
   late TextEditingController _lastNameController;
+  late TextEditingController _occupationController;
   late TextEditingController _dobController;
   String? _gender;
   DateTime? _dateOfBirth;
@@ -71,6 +72,7 @@ class _PatientProfileStep1PersonalState
         text: data.middleName ?? '',
       );
       _lastNameController = TextEditingController(text: data.lastName ?? '');
+      _occupationController = TextEditingController(text: data.occupation);
       _dobController = TextEditingController(
         text: data.dob != null ? data.dob.toString() : '',
       );
@@ -79,6 +81,7 @@ class _PatientProfileStep1PersonalState
       _firstNameController = TextEditingController();
       _middleNameController = TextEditingController();
       _lastNameController = TextEditingController();
+      _occupationController = TextEditingController();
       _dobController = TextEditingController();
     }
   }
@@ -88,6 +91,7 @@ class _PatientProfileStep1PersonalState
     _firstNameController.dispose();
     _middleNameController.dispose();
     _lastNameController.dispose();
+    _occupationController.dispose();
     _dobController.dispose();
     super.dispose();
   }
@@ -151,76 +155,6 @@ class _PatientProfileStep1PersonalState
                       ),
                     ),
                     const SizedBox(height: 20),
-
-                    // Profile Image
-                    // Center(
-                    //   child: Column(
-                    //     children: [
-                    //       GestureDetector(
-                    //         onTap: () {
-                    //           // implement image picker
-                    //           // final imagePath = await ImagePicker...
-                    //           // context.read<PatientProfileBloc>().add(
-                    //           //   UpdateProfileImage(imagePath)
-                    //           // );
-                    //         },
-                    //         child: Container(
-                    //           width: 121,
-                    //           height: 121,
-                    //           decoration: BoxDecoration(
-                    //             color: const Color(0xFFF0F0F0),
-                    //             shape: BoxShape.circle,
-                    //             border: Border.all(
-                    //               color: const Color(0xFFE0E0E0),
-                    //               width: 2,
-                    //             ),
-                    //           ),
-                    //           child: const Icon(
-                    //             Icons.image_outlined,
-                    //             size: 27.75,
-                    //             color: Colors.black,
-                    //           ),
-                    //         ),
-                    //       ),
-
-                    //       // add image label
-                    //       Row(
-                    //         mainAxisAlignment: MainAxisAlignment.center,
-                    //         children: [
-                    //           const Text(
-                    //             'Add image',
-                    //             style: TextStyle(
-                    //               fontFamily: 'Poppins',
-                    //               fontWeight: FontWeight.w400,
-                    //               fontSize: 15,
-                    //               letterSpacing: -0.32,
-                    //               color: Color(primaryColor),
-                    //             ),
-                    //           ),
-                    //           const SizedBox(width: 4),
-                    //           //add imae icon
-                    //           Container(
-                    //             width: 15.83,
-                    //             height: 15.83,
-                    //             decoration: BoxDecoration(
-                    //               color: Colors.white,
-                    //               shape: BoxShape.circle,
-                    //               border: Border.all(
-                    //                 color: Colors.black,
-                    //                 width: 1,
-                    //               ),
-                    //             ),
-                    //             child: const Icon(
-                    //               Icons.add,
-                    //               size: 14,
-                    //               color: Colors.black,
-                    //             ),
-                    //           ),
-                    //         ],
-                    //       ),
-                    //     ],
-                    //   ),
-                    // ),
                     Center(
                       child: Column(
                         children: [
@@ -293,6 +227,7 @@ class _PatientProfileStep1PersonalState
 
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 20,
                         children: [
                           // Form Fields
                           LabeledTextField(
@@ -303,14 +238,12 @@ class _PatientProfileStep1PersonalState
                                 ? "Required"
                                 : null,
                           ),
-                          const SizedBox(height: 20),
 
                           LabeledTextField(
                             label: 'Middle Name',
                             controller: _middleNameController,
                             hint: 'Middle Name',
                           ),
-                          const SizedBox(height: 20),
 
                           LabeledTextField(
                             label: 'Last Name',
@@ -320,7 +253,10 @@ class _PatientProfileStep1PersonalState
                                 ? "Required"
                                 : null,
                           ),
-                          const SizedBox(height: 20),
+                          LabeledTextField(
+                            label: "Occupation",
+                            controller: _occupationController,
+                          ),
 
                           // DOB selector
                           InkWell(
@@ -349,7 +285,6 @@ class _PatientProfileStep1PersonalState
                                   : null,
                             ),
                           ),
-                          const SizedBox(height: 24),
 
                           // Gender Selector
                           SexSelector(

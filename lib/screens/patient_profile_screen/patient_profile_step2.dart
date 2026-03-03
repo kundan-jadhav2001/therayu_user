@@ -147,6 +147,7 @@ class _PatientProfileStep2ContactState
                             controller: _addressLine2Controller,
                           ),
                           DropdownButtonFormField(
+                            initialValue: _cityId,
                             items: [
                               DropdownMenuItem(value: 1, child: Text("Pune")),
                               DropdownMenuItem(

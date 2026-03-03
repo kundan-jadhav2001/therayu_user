@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:therayu_user/models/create_user_profile.dart';
+import 'package:therayu_user/utils/constants.dart';
 
 class ApiException implements Exception {
   final String message;
@@ -16,8 +17,6 @@ class ApiException implements Exception {
 }
 
 class ApiService {
-  // configL
-  static const String _baseUrl = 'http://10.0.2.2:8083/api';
   final FlutterSecureStorage storage = FlutterSecureStorage();
   static const Duration _timeout = Duration(seconds: 10);
 
@@ -66,7 +65,7 @@ class ApiService {
       debugPrint("Profile data = \n \t${profileData.toString()}");
       final response = await http
           .post(
-            Uri.parse('$_baseUrl/user/create-profile'),
+            Uri.parse('${AppConstant.baseUserUrl}/api/user/create-profile'),
             headers: await headersWithToken(),
             body: jsonEncode(profileData.toJson()),
           )
@@ -91,7 +90,9 @@ class ApiService {
     try {
       final response = await http
           .put(
-            Uri.parse('$_baseUrl/user/patient-profile/$userId'),
+            Uri.parse(
+              '${AppConstant.baseUserUrl}/api/user/patient-profile/$userId',
+            ),
             headers: _headers,
             body: jsonEncode(profileData.toJson()),
           )
@@ -109,7 +110,10 @@ class ApiService {
   Future<Map<String, dynamic>> getUserProfile(int userId) async {
     try {
       final response = await http
-          .get(Uri.parse('$_baseUrl/user/$userId'), headers: _headers)
+          .get(
+            Uri.parse('${AppConstant.baseUserUrl}/api/user/$userId'),
+            headers: _headers,
+          )
           .timeout(_timeout);
 
       return await _handleResponse(response);
@@ -124,7 +128,7 @@ class ApiService {
   Future<bool> checkConnection() async {
     try {
       final response = await http
-          .get(Uri.parse('$_baseUrl/actuator/health'))
+          .get(Uri.parse('${AppConstant.baseUserUrl}/api/actuator/health'))
           .timeout(const Duration(seconds: 5));
       return response.statusCode == 200;
     } catch (_) {

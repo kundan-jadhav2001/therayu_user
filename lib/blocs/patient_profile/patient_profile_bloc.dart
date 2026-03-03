@@ -143,7 +143,7 @@ class PatientProfileBloc
           debugPrint("redirecting to home from create patient profile");
           Navigator.pushNamedAndRemoveUntil(
             event.context,
-            'home',
+            '/',
             (Route<dynamic> route) => false,
           );
         }
