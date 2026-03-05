@@ -149,10 +149,21 @@ class _PatientProfileStep2ContactState
                           DropdownButtonFormField(
                             initialValue: _cityId,
                             items: [
-                              DropdownMenuItem(value: 1, child: Text("Pune")),
                               DropdownMenuItem(
-                                value: 104554,
+                                value: 104553,
                                 child: Text("Mumbai Central"),
+                              ),
+                              DropdownMenuItem(
+                                value: 101876,
+                                child: Text("Pune"),
+                              ),
+                              DropdownMenuItem(
+                                value: 101895,
+                                child: Text("Shivajinagar  (Pune)"),
+                              ),
+                              DropdownMenuItem(
+                                value: 92525,
+                                child: Text("Chiplun"),
                               ),
                             ],
                             onChanged: (value) => _cityId = value,
