@@ -33,7 +33,7 @@ class StepIndicator extends StatelessWidget {
               top: 19,
               left: 20,
               width: _calculateProgressWidth(context, totalSteps),
-              child: Container(height: 2, color: Color(accentYellow)),
+              child: Container(height: 2, color: Color(activeColor)),
             ),
           // step circles
           Row(
@@ -71,7 +71,7 @@ class StepIndicator extends StatelessWidget {
         decoration: BoxDecoration(
           color: Color(0xffffffff),
           shape: BoxShape.circle,
-          border: Border.all(color: Color(accentYellow), width: 1),
+          border: Border.all(color: Color(activeColor), width: 1),
         ),
         child: Center(
           child: Container(
@@ -79,7 +79,7 @@ class StepIndicator extends StatelessWidget {
             height: 32,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Color(accentYellow),
+              color: Color(activeColor),
             ),
             alignment: Alignment.center,
             child: Text(
@@ -100,7 +100,7 @@ class StepIndicator extends StatelessWidget {
         height: 32,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Color(accentYellow),
+          color: Color(activeColor),
         ),
         alignment: Alignment.center,
         child: Text(

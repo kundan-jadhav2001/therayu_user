@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:therayu_user/auth/login.dart';
 import 'package:therayu_user/auth/signup.dart';
 import 'package:therayu_user/auth/verify_otp.dart';
+import 'package:therayu_user/pages/screens/pill_list_screen.dart';
 import 'package:therayu_user/screens/help_center_page.dart';
 import 'package:therayu_user/screens/instructor_profile_screen.dart';
 import 'package:therayu_user/screens/user_profile_main_screen.dart';
@@ -61,6 +62,7 @@ class MyApp extends StatelessWidget {
         'feedback': (context) => const FeedbackPage(),
         'about_app': (context) => const AboutAppPage(),
         'home_page': (context) => const HomePage(),
+        'pill_remainder': (context) => const PillReminderScreen(),
         'help_center': (context) => const HelpCenterPage(),
         // "onboarding": (context) => OnboardingScreen(),
       },
