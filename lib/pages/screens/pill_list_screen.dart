@@ -1,81 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:therayu_user/utils/colors.dart' as AppColors;
+import 'package:therayu_user/blocs/pill_reminder/pill_reminder_bloc.dart';
+import 'package:therayu_user/blocs/pill_reminder/pill_reminder_event.dart';
+import 'package:therayu_user/blocs/pill_reminder/pill_reminder_state.dart';
+import 'package:therayu_user/utils/colors.dart' as app_colors;
 import 'dart:math';
 
-/// =====================
-/// EVENT
-/// =====================
-abstract class PillEvent {}
-
-class UpdatePillStatus extends PillEvent {
-  final int index;
-  final String status;
-
-  UpdatePillStatus(this.index, this.status);
-}
-
-class UpdatePillTime extends PillEvent {
-  final int index;
-  final String newTime;
-
-  UpdatePillTime(this.index, this.newTime);
-}
-
-/// =====================
-/// STATE
-/// =====================
-class PillState {
-  final List<Map<String, String>> pills;
-
-  PillState(this.pills);
-}
-
-/// =====================
-/// BLOC
-/// =====================
-class PillBloc extends Bloc<PillEvent, PillState> {
-  PillBloc()
-    : super(
-        PillState([
-          {
-            "title": "Aspirin 100mg",
-            "subtitle": "1 tablet after breakfast",
-            "time": "10:25 AM • Today, Dec 28",
-            "status": "Missed",
-          },
-          {
-            "title": "Vitamin D3",
-            "subtitle": "1 tablet with dinner",
-            "time": "10:30 PM • Today, Dec 28",
-            "status": "Scheduled",
-          },
-          {
-            "title": "Vitamin ABC",
-            "subtitle": "1 tablet with breakfast",
-            "time": "08:30 PM • Today, Dec 28",
-            "status": "Taken",
-          },
-        ]),
-      ) {
-    on<UpdatePillStatus>((event, emit) {
-      final updated = List<Map<String, String>>.from(state.pills);
-      updated[event.index]["status"] = event.status;
-      emit(PillState(updated));
-    });
-
-    on<UpdatePillTime>((event, emit) {
-      final updated = List<Map<String, String>>.from(state.pills);
-      updated[event.index]["time"] = event.newTime;
-      emit(PillState(updated));
-    });
-  }
-}
-
-/// =====================
-/// SCREEN
-/// =====================
 class PillReminderScreen extends StatelessWidget {
   const PillReminderScreen({super.key});
 
@@ -94,7 +25,7 @@ class _PillReminderView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.screenBackground,
+      backgroundColor: app_colors.screenBackground,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -104,52 +35,75 @@ class _PillReminderView extends StatelessWidget {
           style: TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: BlocBuilder<PillBloc, PillState>(
-          builder: (context, state) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      "Today's Schedule",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      "${state.pills.length} Pills",
-                      style: const TextStyle(color: AppColors.secondaryText),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: state.pills.length,
-                    itemBuilder: (context, index) {
-                      final pill = state.pills[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: PillCard(
-                          index: index,
-                          title: pill["title"]!,
-                          subtitle: pill["subtitle"]!,
-                          time: pill["time"]!,
-                          status: pill["status"]!,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
+      body: BlocBuilder<PillBloc, PillState>(
+        builder: (context, state) {
+          if (state is PillLoading) {
+            return const Center(
+              child: CircularProgressIndicator(color: app_colors.primary),
             );
-          },
-        ),
+          } else if (state is PillLoaded) {
+            return Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        "Today's Schedule",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        "${state.pills.length} Pills",
+                        style: const TextStyle(color: app_colors.secondaryText),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: state.pills.length,
+                      itemBuilder: (context, index) {
+                        final pill = state.pills[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: PillCard(
+                            index: index,
+                            title: pill["title"]!,
+                            subtitle: pill["subtitle"]!,
+                            time: pill["time"]!,
+                            status: pill["status"]!,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          } else if (state is PillError) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                  const SizedBox(height: 16),
+                  Text(
+                    state.message,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                ],
+              ),
+            );
+          } else {
+            return const Center(child: Text("No data"));
+          }
+        },
       ),
     );
   }
@@ -188,22 +142,22 @@ class _PillCardState extends State<PillCard>
   Color getStatusBg() {
     switch (widget.status) {
       case "Missed":
-        return AppColors.missedBg;
+        return app_colors.missedBg;
       case "Taken":
-        return AppColors.takenBg;
+        return app_colors.takenBg;
       default:
-        return AppColors.scheduledBg;
+        return app_colors.scheduledBg;
     }
   }
 
   Color getStatusText() {
     switch (widget.status) {
       case "Missed":
-        return AppColors.missedText;
+        return app_colors.missedText;
       case "Taken":
-        return AppColors.takenText;
+        return app_colors.takenText;
       default:
-        return AppColors.scheduledText;
+        return app_colors.scheduledText;
     }
   }
 
@@ -212,7 +166,7 @@ class _PillCardState extends State<PillCard>
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: app_colors.cardBackground,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -244,7 +198,7 @@ class _PillCardState extends State<PillCard>
                       widget.subtitle,
                       style: const TextStyle(
                         fontSize: 13,
-                        color: AppColors.secondaryText,
+                        color: app_colors.secondaryText,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -253,14 +207,14 @@ class _PillCardState extends State<PillCard>
                         const Icon(
                           Icons.access_time,
                           size: 16,
-                          color: AppColors.primary,
+                          color: app_colors.primary,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           widget.time,
                           style: const TextStyle(
                             fontSize: 13,
-                            color: AppColors.secondaryText,
+                            color: app_colors.secondaryText,
                           ),
                         ),
                       ],
@@ -301,7 +255,7 @@ class _PillCardState extends State<PillCard>
                       height: 18,
                       width: 18,
                       colorFilter: const ColorFilter.mode(
-                        AppColors.primary,
+                        app_colors.primary,
                         BlendMode.srcIn,
                       ),
                     ),
@@ -329,7 +283,7 @@ class _PillCardState extends State<PillCard>
                     ),
                     Switch(
                       value: true,
-                      activeColor: AppColors.primary,
+                      activeColor: app_colors.primary,
                       onChanged: (value) {},
                     ),
                   ],
@@ -340,7 +294,11 @@ class _PillCardState extends State<PillCard>
                 /// TIME ROW
                 Row(
                   children: const [
-                    Icon(Icons.access_time, size: 16, color: AppColors.primary),
+                    Icon(
+                      Icons.access_time,
+                      size: 16,
+                      color: app_colors.primary,
+                    ),
                     SizedBox(width: 8),
                     Text(
                       "06:30 AM",
@@ -372,12 +330,12 @@ class _PillCardState extends State<PillCard>
                   },
                   child: Row(
                     children: [
-                      const Icon(Icons.add, color: AppColors.primary),
+                      const Icon(Icons.add, color: app_colors.primary),
                       const SizedBox(width: 6),
                       const Text(
                         "Add New Event",
                         style: TextStyle(
-                          color: AppColors.primary,
+                          color: app_colors.primary,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -399,7 +357,7 @@ class _PillCardState extends State<PillCard>
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: AppColors.primary,
+                      color: app_colors.primary,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Text(
@@ -419,14 +377,14 @@ class _PillCardState extends State<PillCard>
               padding: const EdgeInsets.symmetric(vertical: 12),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.takenBg,
+                color: app_colors.takenBg,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Text(
                 "Taken ✓",
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  color: AppColors.takenText,
+                  color: app_colors.takenText,
                 ),
               ),
             ),
@@ -438,20 +396,20 @@ class _PillCardState extends State<PillCard>
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: AppColors.scheduledBg,
+                      color: app_colors.scheduledBg,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Text(
                       "Scheduled",
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: AppColors.scheduledText,
+                        color: app_colors.scheduledText,
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                _button("Skip", AppColors.skipBg, Colors.red, () {
+                _button("Skip", app_colors.skipBg, Colors.red, () {
                   context.read<PillBloc>().add(
                     UpdatePillStatus(widget.index, "Missed"),
                   );
@@ -464,7 +422,7 @@ class _PillCardState extends State<PillCard>
                 if (!isExpanded)
                   Row(
                     children: [
-                      _button("Take Now", AppColors.primary, Colors.white, () {
+                      _button("Take Now", app_colors.primary, Colors.white, () {
                         context.read<PillBloc>().add(
                           UpdatePillStatus(widget.index, "Taken"),
                         );
@@ -472,8 +430,8 @@ class _PillCardState extends State<PillCard>
                       const SizedBox(width: 8),
                       _button(
                         "Later",
-                        AppColors.laterBg,
-                        AppColors.primary,
+                        app_colors.laterBg,
+                        app_colors.primary,
                         () {
                           setState(() {
                             isExpanded = true;
@@ -481,7 +439,7 @@ class _PillCardState extends State<PillCard>
                         },
                       ),
                       const SizedBox(width: 8),
-                      _button("Skip", AppColors.skipBg, Colors.red, () {
+                      _button("Skip", app_colors.skipBg, Colors.red, () {
                         context.read<PillBloc>().add(
                           UpdatePillStatus(widget.index, "Missed"),
                         );
@@ -500,7 +458,7 @@ class _PillCardState extends State<PillCard>
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
+                        color: app_colors.primary,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Text(
@@ -564,8 +522,8 @@ class _PillCardState extends State<PillCard>
         width: 75,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: isSelected ? AppColors.primary : AppColors.laterBg,
-          border: Border.all(color: AppColors.primary, width: 2),
+          color: isSelected ? app_colors.primary : app_colors.laterBg,
+          border: Border.all(color: app_colors.primary, width: 2),
         ),
         alignment: Alignment.center,
         child: Column(
@@ -576,7 +534,7 @@ class _PillCardState extends State<PillCard>
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                color: isSelected ? Colors.white : AppColors.primary,
+                color: isSelected ? Colors.white : app_colors.primary,
               ),
             ),
             const SizedBox(height: 2),
@@ -585,7 +543,7 @@ class _PillCardState extends State<PillCard>
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
-                color: isSelected ? Colors.white : AppColors.primary,
+                color: isSelected ? Colors.white : app_colors.primary,
               ),
             ),
           ],

@@ -5,7 +5,6 @@ import 'package:therayu_user/auth/signup.dart';
 import 'package:therayu_user/auth/verify_otp.dart';
 import 'package:therayu_user/help_center_page.dart';
 import 'package:therayu_user/pages/screens/instructor_profile_screen.dart';
-import 'package:therayu_user/pages/pill_list_screen.dart';
 import 'package:therayu_user/pages/screens/pill_list_screen.dart';
 import 'package:therayu_user/utils/constants.dart';
 import 'blocs/schedule/schedule_bloc.dart';
@@ -40,7 +39,7 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
       theme: AppConstant.themeData,
-      initialRoute: "PillReminderScreen",
+      initialRoute: "/",
       routes: {
         '/': (context) => const SplashScreen(),
         'login': (context) => const Login(),
@@ -54,7 +53,7 @@ class MyApp extends StatelessWidget {
         'feedback': (context) => const FeedbackPage(),
         'about_app': (context) => const AboutAppPage(),
         'home_page': (context) => const HomePage(),
-        'PillReminderScreen': (context) => const PillReminderScreen(),
+        'pill_remainder': (context) => const PillReminderScreen(),
       },
     );
   }
