@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:therayu_user/auth/login.dart';
 import 'package:therayu_user/auth/signup.dart';
 import 'package:therayu_user/auth/verify_otp.dart';
-import 'package:therayu_user/pages/screens/pill_list_screen.dart';
 import 'package:therayu_user/screens/help_center_page.dart';
 import 'package:therayu_user/screens/instructor_profile_screen.dart';
+import 'package:therayu_user/screens/pill_list_screen.dart';
 import 'package:therayu_user/screens/user_profile_main_screen.dart';
 import 'package:therayu_user/screens/patient_profile_screen/patient_profile_screen.dart';
 import 'package:therayu_user/utils/constants.dart';
@@ -18,7 +18,6 @@ import 'screens/yoga_main_components/course_details_screen.dart';
 import 'screens/yoga_main_screen.dart';
 // import 'feedback_page.dart';
 // import 'about_app_page.dart';
-import 'screens/home_page.dart';
 import 'screens/feedback_page.dart';
 import 'screens/about_app_page.dart';
 
@@ -61,8 +60,7 @@ class MyApp extends StatelessWidget {
         'user_profile': (context) => const UserProfileMainScreen(),
         'feedback': (context) => const FeedbackPage(),
         'about_app': (context) => const AboutAppPage(),
-        'home_page': (context) => const HomePage(),
-        'pill_remainder': (context) => const PillReminderScreen(),
+        'pill_remainder': (context) => PillReminderScreen(),
         'help_center': (context) => const HelpCenterPage(),
         // "onboarding": (context) => OnboardingScreen(),
       },

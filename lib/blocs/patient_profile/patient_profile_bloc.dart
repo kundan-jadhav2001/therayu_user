@@ -139,6 +139,7 @@ class PatientProfileBloc
       final response = await _apiService.createPatientProfile(data);
 
       if (response.statusCode == 201) {
+        debugPrint("got response as 201");
         if (event.context.mounted) {
           debugPrint("redirecting to home from create patient profile");
           Navigator.pushNamedAndRemoveUntil(
