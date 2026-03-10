@@ -4,85 +4,17 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:therayu_user/utils/colors.dart' as AppColors;
 import 'dart:math';
 
-/// =====================
-/// EVENT
-/// =====================
-abstract class PillEvent {}
+import 'package:therayu_user/blocs/pill_reminder/pill_reminder_bloc.dart';
+import 'package:therayu_user/blocs/pill_reminder/pill_reminder_event.dart';
+import 'package:therayu_user/blocs/pill_reminder/pill_reminder_state.dart';
 
-class UpdatePillStatus extends PillEvent {
-  final int index;
-  final String status;
-
-  UpdatePillStatus(this.index, this.status);
-}
-
-class UpdatePillTime extends PillEvent {
-  final int index;
-  final String newTime;
-
-  UpdatePillTime(this.index, this.newTime);
-}
-
-/// =====================
-/// STATE
-/// =====================
-class PillState {
-  final List<Map<String, String>> pills;
-
-  PillState(this.pills);
-}
-
-/// =====================
-/// BLOC
-/// =====================
-class PillBloc extends Bloc<PillEvent, PillState> {
-  PillBloc()
-    : super(
-        PillState([
-          {
-            "title": "Aspirin 100mg",
-            "subtitle": "1 tablet after breakfast",
-            "time": "10:25 AM • Today, Dec 28",
-            "status": "Missed",
-          },
-          {
-            "title": "Vitamin D3",
-            "subtitle": "1 tablet with dinner",
-            "time": "10:30 PM • Today, Dec 28",
-            "status": "Scheduled",
-          },
-          {
-            "title": "Vitamin ABC",
-            "subtitle": "1 tablet with breakfast",
-            "time": "08:30 PM • Today, Dec 28",
-            "status": "Taken",
-          },
-        ]),
-      ) {
-    on<UpdatePillStatus>((event, emit) {
-      final updated = List<Map<String, String>>.from(state.pills);
-      updated[event.index]["status"] = event.status;
-      emit(PillState(updated));
-    });
-
-    on<UpdatePillTime>((event, emit) {
-      final updated = List<Map<String, String>>.from(state.pills);
-      updated[event.index]["time"] = event.newTime;
-      emit(PillState(updated));
-    });
-  }
-}
-
-/// =====================
-/// SCREEN
-/// =====================
 class PillReminderScreen extends StatelessWidget {
   const PillReminderScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => PillBloc(),
+      create: (_) => PillReminderBloc(),
       child: const _PillReminderView(),
     );
   }
@@ -106,48 +38,52 @@ class _PillReminderView extends StatelessWidget {
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
-        child: BlocBuilder<PillBloc, PillState>(
+        child: BlocBuilder<PillReminderBloc, PillReminderState>(
           builder: (context, state) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      "Today's Schedule",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      "${state.pills.length} Pills",
-                      style: const TextStyle(color: AppColors.secondaryText),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: state.pills.length,
-                    itemBuilder: (context, index) {
-                      final pill = state.pills[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: PillCard(
-                          index: index,
-                          title: pill["title"]!,
-                          subtitle: pill["subtitle"]!,
-                          time: pill["time"]!,
-                          status: pill["status"]!,
+            if (state is PillReminderLoaded) {
+              final pills = state.pills;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        "Today's Schedule",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
                         ),
-                      );
-                    },
+                      ),
+                      Text(
+                        "${pills.length} Pills",
+                        style: const TextStyle(color: AppColors.secondaryText),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            );
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: pills.length,
+                      itemBuilder: (context, index) {
+                        final pill = pills[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: PillCard(
+                            index: index,
+                            title: pill["title"]!,
+                            subtitle: pill["subtitle"]!,
+                            time: pill["time"]!,
+                            status: pill["status"]!,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              );
+            }
+            return const Center(child: CircularProgressIndicator());
           },
         ),
       ),
@@ -363,7 +299,7 @@ class _PillCardState extends State<PillCard>
                         onTimeSelected: (time) {
                           final formatted = "${time.format(context)} • Today";
 
-                          context.read<PillBloc>().add(
+                          context.read<PillReminderBloc>().add(
                             UpdatePillTime(widget.index, formatted),
                           );
                         },
@@ -452,7 +388,7 @@ class _PillCardState extends State<PillCard>
                 ),
                 const SizedBox(width: 8),
                 _button("Skip", AppColors.skipBg, Colors.red, () {
-                  context.read<PillBloc>().add(
+                  context.read<PillReminderBloc>().add(
                     UpdatePillStatus(widget.index, "Missed"),
                   );
                 }),
@@ -465,7 +401,7 @@ class _PillCardState extends State<PillCard>
                   Row(
                     children: [
                       _button("Take Now", AppColors.primary, Colors.white, () {
-                        context.read<PillBloc>().add(
+                        context.read<PillReminderBloc>().add(
                           UpdatePillStatus(widget.index, "Taken"),
                         );
                       }),
@@ -482,7 +418,7 @@ class _PillCardState extends State<PillCard>
                       ),
                       const SizedBox(width: 8),
                       _button("Skip", AppColors.skipBg, Colors.red, () {
-                        context.read<PillBloc>().add(
+                        context.read<PillReminderBloc>().add(
                           UpdatePillStatus(widget.index, "Missed"),
                         );
                       }),
@@ -553,7 +489,7 @@ class _PillCardState extends State<PillCard>
             isExpanded = false;
           });
 
-          context.read<PillBloc>().add(
+          context.read<PillReminderBloc>().add(
             UpdatePillStatus(widget.index, "Scheduled"),
           );
         });
