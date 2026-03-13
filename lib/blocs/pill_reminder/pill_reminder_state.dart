@@ -1,11 +1,30 @@
-abstract class PillReminderState {}
+import 'package:equatable/equatable.dart';
 
-class PillReminderInitial extends PillReminderState {}
+class PillState extends Equatable {
+  const PillState();
 
-class PillReminderLoading extends PillReminderState {}
+  @override
+  List<Object?> get props => [];
+}
 
-class PillReminderLoaded extends PillReminderState {
+class PillInitial extends PillState {}
+
+class PillLoading extends PillState {}
+
+class PillLoaded extends PillState {
   final List<Map<String, String>> pills;
 
-  PillReminderLoaded(this.pills);
+  const PillLoaded({required this.pills});
+
+  @override
+  List<Object?> get props => [pills];
+}
+
+class PillError extends PillState {
+  final String message;
+
+  const PillError(this.message);
+
+  @override
+  List<Object?> get props => [message];
 }
