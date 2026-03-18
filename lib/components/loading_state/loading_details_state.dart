@@ -105,7 +105,7 @@ class LoadingDetailsState extends StatelessWidget {
                           const SizedBox(height: 6),
                           Container(
                             height: 13,
-                            width: 300,
+                            width: 250,
                             decoration: BoxDecoration(
                               color: const Color(inactiveColor).withAlpha(40),
                               borderRadius: BorderRadius.circular(4),

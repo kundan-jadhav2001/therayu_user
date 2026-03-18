@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:intl/intl.dart';
+import 'package:therayu_user/components/dialogs/appointment_book_success_dialog.dart';
 import 'package:therayu_user/components/loading_state/loading_details_state.dart';
 import 'package:therayu_user/components/overview/clinic_section.dart';
 import 'package:therayu_user/components/select_date_and_time_widget.dart';
+import 'package:therayu_user/models/appointment/create_appointment_model.dart';
 import 'package:therayu_user/models/doctor_model.dart';
 import 'package:therayu_user/screens/book_appointment_screen.dart';
+import 'package:therayu_user/services/appointment_service.dart';
 import 'package:therayu_user/utils/colors.dart';
 import 'package:therayu_user/utils/enums.dart';
 
@@ -23,7 +27,35 @@ class DoctorAvailabilityScreen extends StatefulWidget {
 }
 
 class _DoctorAvailabilityScreenState extends State<DoctorAvailabilityScreen> {
-  Consultation _selectedConsultation = Consultation.online;
+  AppointmentService appointmentService = AppointmentService();
+  CreateAppointmentModel createAppointmentModel = CreateAppointmentModel(
+    mode: Consultation.online,
+    drId: 2,
+    userId: 0,
+    dayOfWeek: "MONDAY",
+    startTime: DateTime.now(),
+    amount: 500.0,
+  );
+  FlutterSecureStorage storage = FlutterSecureStorage();
+  bool isBookAppointmentLoading = false;
+  int? appointmentId;
+
+  String getDayOfWeek(DateTime date) {
+    return DateFormat('EEEE').format(date).toUpperCase();
+  }
+
+  DateTime combineDateAndTime(DateTime date, String time) {
+    final inputFormat = DateFormat('hh:mm a');
+    final parsedTime = inputFormat.parse(time);
+
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+      parsedTime.hour,
+      parsedTime.minute,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,13 +97,44 @@ class _DoctorAvailabilityScreenState extends State<DoctorAvailabilityScreen> {
             ClinicSection(clinics: widget.doctor!.clinics),
             SelectDateAndTimeWidget(
               onAppointmentSelected: (date, time) {
-                debugPrint(
-                  "Appointment Booked at Date: ${DateFormat('dd MMMM yyyy').format(date)} and Time: $time",
-                );
+                setState(() {
+                  createAppointmentModel = createAppointmentModel.copyWith(
+                    dayOfWeek: getDayOfWeek(date),
+                    startTime: combineDateAndTime(date, time),
+                  );
+                });
               },
             ),
             const SizedBox(height: 16),
-            _buildBookAppointmentButton(),
+            _buildBookAppointmentButton(
+              onPressed: isBookAppointmentLoading
+                  ? null
+                  : () async {
+                      setState(() {
+                        isBookAppointmentLoading = true;
+                      });
+
+                      try {
+                        appointmentId = await appointmentService
+                            .createAppointment(createAppointmentModel);
+                        if (appointmentId != null) {
+                          showAnimatedSuccessDialog(context);
+                        }
+                      } catch (e) {
+                        debugPrint(e.toString());
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text("Appointment Creation Failed!"),
+                          ),
+                        );
+                      } finally {
+                        setState(() {
+                          isBookAppointmentLoading = false;
+                        });
+                      }
+                    },
+              isLoading: isBookAppointmentLoading
+            ),
           ],
         ),
       ),
@@ -89,13 +152,15 @@ class _DoctorAvailabilityScreenState extends State<DoctorAvailabilityScreen> {
   }
 
   Widget _buildConsultationButton(Consultation consultation) {
-    final isSelected = _selectedConsultation == consultation;
+    final isSelected = createAppointmentModel.mode == consultation;
 
     return FilledButton(
       onPressed: () {
-        if (_selectedConsultation != consultation) {
+        if (createAppointmentModel.mode != consultation) {
           setState(() {
-            _selectedConsultation = consultation;
+            createAppointmentModel = createAppointmentModel.copyWith(
+              mode: consultation,
+            );
           });
         }
       },
@@ -123,14 +188,11 @@ class _DoctorAvailabilityScreenState extends State<DoctorAvailabilityScreen> {
     );
   }
 
-  Widget _buildBookAppointmentButton() {
+  Widget _buildBookAppointmentButton({required VoidCallback? onPressed, required bool isLoading}) {
     return SizedBox(
       width: double.infinity,
       child: FilledButton(
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => BookAppointmentScreen()),
-        ),
+        onPressed: onPressed,
         style: FilledButton.styleFrom(
           foregroundColor: const Color(0xFFFFFFFF),
           backgroundColor: const Color(secondaryColor),
@@ -138,9 +200,9 @@ class _DoctorAvailabilityScreenState extends State<DoctorAvailabilityScreen> {
           minimumSize: const Size(0, 48),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
-        child: const Text(
-          "Book Appointment",
-          style: TextStyle(
+        child: Text(
+          isLoading ? "Appointment Booking..." : "Book Appointment",
+          style: const TextStyle(
             fontFamily: "PoppinsRegular",
             fontSize: 16,
             fontWeight: FontWeight.w500,
@@ -148,6 +210,34 @@ class _DoctorAvailabilityScreenState extends State<DoctorAvailabilityScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  void showAnimatedSuccessDialog(BuildContext context) {
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Success Dialog',
+      barrierColor: const Color(0xFFD9D9D9).withAlpha(175),
+      transitionDuration: const Duration(milliseconds: 300),
+      pageBuilder: (context, anim1, anim2) {
+        return const SizedBox.shrink();
+      },
+      transitionBuilder: (context, anim1, anim2, child) {
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 1),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(parent: anim1, curve: Curves.easeOut)),
+          child: FadeTransition(
+            opacity: anim1,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: SuccessDialogContent(animation: anim1),
+            ),
+          ),
+        );
+      },
     );
   }
 }

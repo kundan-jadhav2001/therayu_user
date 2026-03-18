@@ -67,6 +67,17 @@ extension ConsultatioinX on Consultation {
   }
 }
 
+extension ConsultationApiX on Consultation {
+  String get apiValue {
+    switch (this) {
+      case Consultation.online:
+        return "ONLINE";
+      case Consultation.inPerson:
+        return "IN_PERSON";
+    }
+  }
+}
+
 extension AppointmentModeX on AppointmentMode {
   String get displayName {
     switch (this) {
