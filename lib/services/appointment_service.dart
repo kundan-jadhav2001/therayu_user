@@ -33,17 +33,17 @@ class AppointmentService {
     return {...headers, 'Authorization': 'Bearer $token'};
   }
 
-  Future<int> createAppointment(
-    CreateAppointmentModel createAppointmentModel,
-  ) async {
+  Future<int> createAppointment({
+    required int drId,
+    required CreateAppointmentModel createAppointmentModel,
+}) async {
     try {
       final int userId = await getUserId();
-      createAppointmentModel = createAppointmentModel.copyWith(userId: userId);
       debugPrint("Create Appointment request: ${createAppointmentModel.toMap()}");
       final http.Response response = await http
           .post(
             Uri.parse(
-              "$baseUserUrl/api/user/${createAppointmentModel.userId}/doctor/${createAppointmentModel.drId}/appointment",
+              "$baseUserUrl/api/user/$userId/doctor/$drId/appointment",
             ),
             headers: await headersWithToken(),
             body: jsonEncode(createAppointmentModel.toMap()),

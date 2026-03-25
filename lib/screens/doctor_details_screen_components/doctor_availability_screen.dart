@@ -30,8 +30,6 @@ class _DoctorAvailabilityScreenState extends State<DoctorAvailabilityScreen> {
   AppointmentService appointmentService = AppointmentService();
   CreateAppointmentModel createAppointmentModel = CreateAppointmentModel(
     mode: Consultation.online,
-    drId: 2,
-    userId: 0,
     dayOfWeek: "MONDAY",
     startTime: DateTime.now(),
     amount: 500.0,
@@ -116,7 +114,7 @@ class _DoctorAvailabilityScreenState extends State<DoctorAvailabilityScreen> {
 
                       try {
                         appointmentId = await appointmentService
-                            .createAppointment(createAppointmentModel);
+                            .createAppointment(drId: 2, createAppointmentModel: createAppointmentModel);
                         if (appointmentId != null) {
                           showAnimatedSuccessDialog(context);
                         }
