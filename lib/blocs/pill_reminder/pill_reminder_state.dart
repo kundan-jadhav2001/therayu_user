@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 
 class PillState extends Equatable {
   const PillState();
-
   @override
   List<Object?> get props => [];
 }
