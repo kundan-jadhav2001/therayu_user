@@ -1,13 +1,13 @@
-abstract class PillEvent {}
+abstract class PillReminderEvent {}
 
-class UpdatePillStatus extends PillEvent {
+class UpdatePillStatus extends PillReminderEvent {
   final int index;
   final String status;
 
   UpdatePillStatus(this.index, this.status);
 }
 
-class UpdatePillTime extends PillEvent {
+class UpdatePillTime extends PillReminderEvent {
   final int index;
   final String newTime;
 

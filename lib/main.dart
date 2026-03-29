@@ -3,21 +3,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:therayu_user/auth/login.dart';
 import 'package:therayu_user/auth/signup.dart';
 import 'package:therayu_user/auth/verify_otp.dart';
+
 import 'package:therayu_user/screens/help_center_page.dart';
 import 'package:therayu_user/screens/instructor_profile_screen.dart';
 import 'package:therayu_user/screens/pill_list_screen.dart';
 import 'package:therayu_user/screens/user_profile_main_screen.dart';
 import 'package:therayu_user/screens/patient_profile_screen/patient_profile_screen.dart';
+
 import 'package:therayu_user/utils/constants.dart';
+
 import 'blocs/schedule/schedule_bloc.dart';
 import 'blocs/schedule/schedule_event.dart';
+
 import 'screens/book_appointment_screen.dart';
 import 'screens/bottom_nav_bar.dart';
 import 'screens/splash_screen.dart';
 import 'screens/yoga_main_components/course_details_screen.dart';
 import 'screens/yoga_main_screen.dart';
-// import 'feedback_page.dart';
-// import 'about_app_page.dart';
+
 import 'screens/feedback_page.dart';
 import 'screens/about_app_page.dart';
 
@@ -38,7 +41,6 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -62,7 +64,6 @@ class MyApp extends StatelessWidget {
         'about_app': (context) => const AboutAppPage(),
         'pill_remainder': (context) => PillReminderScreen(),
         'help_center': (context) => const HelpCenterPage(),
-        // "onboarding": (context) => OnboardingScreen(),
       },
     );
   }

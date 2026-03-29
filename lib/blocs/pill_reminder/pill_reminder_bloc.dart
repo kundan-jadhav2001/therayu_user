@@ -33,7 +33,9 @@ class PillBloc extends Bloc<PillEvent, PillState> {
         final updated = List<Map<String, String>>.from(
           (state as PillLoaded).pills,
         );
+
         updated[event.index]["status"] = event.status;
+
         emit(PillLoaded(pills: updated));
       }
     });
@@ -43,7 +45,9 @@ class PillBloc extends Bloc<PillEvent, PillState> {
         final updated = List<Map<String, String>>.from(
           (state as PillLoaded).pills,
         );
+
         updated[event.index]["time"] = event.newTime;
+
         emit(PillLoaded(pills: updated));
       }
     });
