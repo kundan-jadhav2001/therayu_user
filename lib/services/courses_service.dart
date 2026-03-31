@@ -8,7 +8,7 @@ import 'package:therayu_user/models/yoga_models.dart';
 
 class CoursesService {
   // Yoga service runs on 8082 — separate from auth service on 8081
-  static const String _baseUrl = 'http://10.0.2.2:8083/api/user';
+  static const String _baseUrl = 'http://72.61.172.11/api/user';
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
   final Duration _timeout = const Duration(seconds: 10);

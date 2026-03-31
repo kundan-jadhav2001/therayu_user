@@ -17,7 +17,7 @@ class YogaApiException implements Exception {
 }
 
 class YogaApiService {
-  static const String _baseUrl = 'http://10.0.2.2:8083/api/user';
+  static const String _baseUrl = 'http://72.61.172.11/api/user';
 
   Map<String, String> get _headers => {
         'Content-Type': 'application/json',

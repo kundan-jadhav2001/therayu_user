@@ -288,7 +288,7 @@ class AuthApis {
 
         Navigator.pushNamedAndRemoveUntil(
           context,
-          '/',
+          'yoga_main',
           (Route<dynamic> route) => false,
         );
       } else {
