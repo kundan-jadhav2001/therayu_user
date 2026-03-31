@@ -34,10 +34,12 @@ flutter:
     - assets/icons/
     - assets/fonts/
     - assets/images/
+    - assets/images/service/
     - assets/images/splash_screen/
     - assets/icons/bottom_nav_bar_icons/
     - assets/icons/instructor_profile_icons/
     - assets/icons/user_profile_page_icons/
+    - assets/icons/service_icons/
 
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package

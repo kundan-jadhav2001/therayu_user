@@ -40,3 +40,16 @@ const Color skipBg = Color(0xFFFFE5E5);
 
 /// Text
 const Color secondaryText = Colors.grey;
+
+class AppColors {
+  static const Color primary = Color(0xFF0A3547);
+  static const Color teal = Color(0xFF0A8F83);
+
+  static const Color screenBg = Color(0xFFF4F6F8);
+  static const Color cardBg = Colors.white;
+
+  static const Color textPrimary = Color(0xFF1A1A2E);
+  static const Color textSecondary = Color(0xFF8E8E93);
+
+  static const Color warning = Color(0xFFF5A623);
+}
