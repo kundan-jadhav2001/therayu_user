@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:therayu_user/models/responses/top_doctor_response_model.dart';
 import 'package:therayu_user/utils/constants.dart';
 
 class UserService {
@@ -39,5 +42,24 @@ class UserService {
       }
     }
     return false;
+  }
+
+  Future<TopDoctorResponseModel> getTopDoctors() async {
+    try {
+      final http.Response response = await http.get(
+        Uri.parse("$userBaseUrl/doctor"),
+        headers: headers,
+      );
+      final jsonBody = jsonDecode(response.body);
+      if (response.statusCode == 200) {
+        final TopDoctorResponseModel topDoctorResponse =
+            TopDoctorResponseModel.fromJson(jsonBody);
+        return topDoctorResponse;
+      } else {
+        throw jsonBody.toString();
+      }
+    } catch (e) {
+      rethrow;
+    }
   }
 }

@@ -26,7 +26,7 @@ class DoctorDetailsMainScreen extends StatelessWidget {
           title: const Text(
             "Doctor Details",
             style: TextStyle(
-              fontFamily: "PoppinsRegular",
+              fontFamily: "Poppins",
               color: Color(primaryColor),
               fontWeight: FontWeight.w700,
               fontSize: 16,
@@ -154,7 +154,7 @@ class DoctorDetailsMainScreen extends StatelessWidget {
                   Text(
                     "Dr. ${doctor.firstName} ${doctor.lastName}",
                     style: const TextStyle(
-                      fontFamily: "PoppinsRegular",
+                      fontFamily: "Poppins",
                       color: Color(primaryColor),
                       fontWeight: FontWeight.w600,
                       fontSize: 20,
@@ -174,7 +174,7 @@ class DoctorDetailsMainScreen extends StatelessWidget {
                   Text(
                     doctor.speciality,
                     style: const TextStyle(
-                      fontFamily: "PoppinsRegular",
+                      fontFamily: "Poppins",
                       color: Color(primaryColor),
                       fontWeight: FontWeight.w500,
                       fontSize: 16,

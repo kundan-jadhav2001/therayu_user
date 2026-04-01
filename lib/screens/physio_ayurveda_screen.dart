@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:therayu_user/blocs/top_doctor/top_doctor_bloc.dart';
+import 'package:therayu_user/blocs/top_doctor/top_doctor_event.dart';
+import 'package:therayu_user/blocs/top_doctor/top_doctor_state.dart';
 import 'package:therayu_user/screens/doctor_details_main_screen.dart';
 import 'package:therayu_user/utils/colors.dart';
 import 'physio_ayurved_components/treatment_tab.dart';
@@ -8,51 +12,54 @@ class PhysioAyurvedaScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          leading: const Icon(Icons.arrow_back, size: 22),
-          title: const Text(
-            "Physio and Ayurved",
-            style: TextStyle(
-              fontFamily: "PoppinsRegular",
-              color: Color(primaryColor),
-              fontWeight: FontWeight.w700,
-              fontSize: 16,
-              letterSpacing: -0.32,
-            ),
-          ),
-          actions: const [
-            Padding(
-              padding: EdgeInsets.only(right: 16),
-              child: Icon(Icons.search),
-            ),
-          ],
-          bottom: const TabBar(
-            tabs: [
-              Tab(
-                child: Text(
-                  "Explore",
-                  style: TextStyle(
-                    fontFamily: 'PoppinsRegular',
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+    return BlocProvider(
+      create: (_) => TopDoctorBloc()..add(LoadTopDoctor()),
+      child: DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          appBar: AppBar(
+            leading: const Icon(Icons.arrow_back, size: 22),
+            title: const Text(
+              "Physio and Ayurveda",
+              style: TextStyle(
+                fontFamily: "Poppins",
+                color: Color(primaryColor),
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
+                letterSpacing: -0.32,
               ),
-              Tab(
-                child: Text(
-                  "Treatment",
-                  style: TextStyle(
-                    fontFamily: 'PoppinsRegular',
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+            ),
+            actions: const [
+              Padding(
+                padding: EdgeInsets.only(right: 16),
+                child: Icon(Icons.search),
               ),
             ],
+            bottom: const TabBar(
+              tabs: [
+                Tab(
+                  child: Text(
+                    "Explore",
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Tab(
+                  child: Text(
+                    "Treatment",
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
+          body: const TabBarView(children: [ExploreTab(), TreatmentTab()]),
         ),
-        body: const TabBarView(children: [ExploreTab(), TreatmentTab()]),
       ),
     );
   }
@@ -238,23 +245,49 @@ class ExploreTab extends StatelessWidget {
           const SizedBox(height: 32),
 
           _sectionHeader("Top Doctors"),
-          const SizedBox(height: 12),
-
-          SizedBox(
-            height: 120,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: 4,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
-              itemBuilder: (context, index) {
-                return const TopDoctorCard(
-                  name: "Dr. John Doe",
-                  department: "Orthopedic • Physiotherapy",
-                  rating: 4.8,
-                  imagePath: "assets/images/doctor_profile_image.png",
+          BlocBuilder<TopDoctorBloc, TopDoctorState>(
+            builder: (context, state) {
+              if (state is TopDoctorLoading) {
+                return SizedBox(
+                  height: 142,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    itemCount: 4,
+                    itemBuilder: (_, _) => _loadingDoctorCard(),
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  ),
                 );
-              },
-            ),
+              }
+              if (state is TopDoctorError) {
+                return Center(child: Text(state.message));
+              }
+              if (state is TopDoctorLoaded) {
+                return Column(
+                  children: [
+                    SizedBox(
+                      height: 142,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: state.topDoctorResponse.content.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 12),
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        itemBuilder: (context, index) {
+                          final doctor = state.topDoctorResponse.content[index];
+                          return TopDoctorCard(
+                            name: doctor.doctorName,
+                            department: doctor.specialty,
+                            rating: doctor.rating.toDouble(),
+                            imagePath: doctor.profilePic,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              }
+              return SizedBox.shrink();
+            },
           ),
           const SizedBox(height: 32),
         ],
@@ -269,7 +302,7 @@ class ExploreTab extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            fontFamily: 'PoppinsRegular',
+            fontFamily: 'Poppins',
             fontSize: 18,
             fontWeight: FontWeight.w600,
           ),
@@ -308,8 +341,9 @@ class CategoryListCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
-              blurRadius: 10,
+              color: Color(0xFF000000).withAlpha(23),
+              blurRadius: 18,
+              spreadRadius: 0,
               offset: const Offset(0, 4),
             ),
           ],
@@ -322,10 +356,11 @@ class CategoryListCard extends StatelessWidget {
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'PoppinsRegular',
-                  fontSize: 15,
+                  fontFamily: 'Poppins',
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: Colors.black,
+                  color: Color(primaryColor),
+                  letterSpacing: -0.32,
                 ),
               ),
             ),
@@ -380,22 +415,20 @@ class TopDoctorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => DoctorDetailsMainScreen()),
-      ),
-      borderRadius: BorderRadius.circular(12),
+      onTap: () => Navigator.of(context).pushNamed('doctor_details'),
+      borderRadius: BorderRadius.circular(8),
       child: Container(
-        width: 111,
-        height: 109,
-        padding: const EdgeInsets.all(10),
+        width: 110,
+        height: 110,
+        padding: const EdgeInsets.only(top: 10, left: 7),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
-              blurRadius: 10,
+              color: Color(0xFF000000).withAlpha(23),
+              blurRadius: 18,
+              spreadRadius: 0,
               offset: const Offset(0, 4),
             ),
           ],
@@ -408,8 +441,8 @@ class TopDoctorCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 CircleAvatar(
-                  radius: 18,
-                  backgroundImage: AssetImage(imagePath),
+                  radius: 20,
+                  backgroundImage: imagePath.startsWith('http') ? NetworkImage(imagePath) : null,
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -418,16 +451,19 @@ class TopDoctorCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF2FB7B2),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(14),
+                      bottomLeft: Radius.circular(14),
+                    ),
                   ),
                   child: Row(
-                    children: const [
-                      Icon(Icons.star, size: 12, color: Colors.orange),
-                      SizedBox(width: 2),
+                    children: [
+                      const Icon(Icons.star, size: 12, color: Colors.orange),
+                      const SizedBox(width: 2),
                       Text(
-                        "4.8",
-                        style: TextStyle(
-                          fontFamily: 'PoppinsRegular',
+                        rating.toString(),
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
@@ -439,7 +475,7 @@ class TopDoctorCard extends StatelessWidget {
               ],
             ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
 
             // Doctor Name
             Text(
@@ -447,9 +483,11 @@ class TopDoctorCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontFamily: 'PoppinsRegular',
+                fontFamily: 'Poppins',
                 fontSize: 13,
-                fontWeight: FontWeight.w600,
+                color: Color(primaryColor),
+                fontWeight: FontWeight.w400,
+                letterSpacing: -0.32,
               ),
             ),
 
@@ -461,9 +499,10 @@ class TopDoctorCard extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontFamily: 'PoppinsRegular',
-                fontSize: 11,
-                color: Colors.grey,
+                fontFamily: 'Roboto',
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+                color: Color(0xFF939393),
               ),
             ),
           ],
@@ -471,4 +510,15 @@ class TopDoctorCard extends StatelessWidget {
       ),
     );
   }
+}
+
+Widget _loadingDoctorCard() {
+  return Container(
+    width: 110,
+    height: 110,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(8),
+      color: const Color(inactiveColor).withAlpha(40),
+    ),
+  );
 }
