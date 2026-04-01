@@ -263,6 +263,9 @@ class ExploreTab extends StatelessWidget {
                 return Center(child: Text(state.message));
               }
               if (state is TopDoctorLoaded) {
+                if(state.topDoctorResponse.content.isEmpty) {
+                  return Center(child: Text("No Top Doctor yet!"));
+                }
                 return Column(
                   children: [
                     SizedBox(
