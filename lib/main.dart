@@ -63,7 +63,6 @@ class MyApp extends StatelessWidget {
         'about_app': (context) => const AboutAppPage(),
         'pill_remainder': (context) => PillReminderScreen(),
         'help_center': (context) => const HelpCenterPage(),
-        'doctor_details': (context) => const DoctorDetailsMainScreen()
         // "onboarding": (context) => OnboardingScreen(),
       },
     );

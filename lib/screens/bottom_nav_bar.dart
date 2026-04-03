@@ -97,8 +97,9 @@ class _BottomNavBarState extends State<BottomNavBar> {
                 settings: settings,
               );
             case 'doctor_details':
+              final doctorId = settings.arguments as int;
               return MaterialPageRoute(
-                builder: (_) => DoctorDetailsMainScreen(),
+                builder: (_) => DoctorDetailsMainScreen(doctorId: doctorId),
                 settings: settings,
               );
             default:

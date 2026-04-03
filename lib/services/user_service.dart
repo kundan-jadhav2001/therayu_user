@@ -1,8 +1,8 @@
 import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:therayu_user/models/responses/doctor_profile_response_model.dart';
 import 'package:therayu_user/models/responses/top_doctor_response_model.dart';
 import 'package:therayu_user/utils/constants.dart';
 
@@ -27,6 +27,7 @@ class UserService {
   // Get headers with authorization
   Future<Map<String, String>> headersWithToken() async {
     final token = await storage.read(key: "accessToken");
+    debugPrint("Bearer $token");
     return {...headers, 'Authorization': 'Bearer $token'};
   }
 
@@ -59,6 +60,24 @@ class UserService {
         throw jsonBody.toString();
       }
     } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<DoctorProfileResponseModel> getDoctorDetails(int doctorId) async {
+    try {
+      final http.Response response = await http.get(
+        Uri.parse("$userBaseUrl/doctor/$doctorId"),
+        headers: await headersWithToken(),
+      );
+      final jsonBody = jsonDecode(response.body);
+      if(response.statusCode == 200) {
+        final doctorProfileResponse = DoctorProfileResponseModel.fromJson(jsonBody);
+        return doctorProfileResponse;
+      } else {
+        throw jsonBody.toString();
+      }
+    } catch(e) {
       rethrow;
     }
   }

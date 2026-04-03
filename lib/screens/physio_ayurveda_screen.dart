@@ -249,7 +249,7 @@ class ExploreTab extends StatelessWidget {
             builder: (context, state) {
               if (state is TopDoctorLoading) {
                 return SizedBox(
-                  height: 142,
+                  height: 162,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: EdgeInsets.symmetric(vertical: 16),
@@ -269,7 +269,7 @@ class ExploreTab extends StatelessWidget {
                 return Column(
                   children: [
                     SizedBox(
-                      height: 142,
+                      height: 162,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: state.topDoctorResponse.content.length,
@@ -282,6 +282,7 @@ class ExploreTab extends StatelessWidget {
                             department: doctor.specialty,
                             rating: doctor.rating.toDouble(),
                             imagePath: doctor.profilePic,
+                            doctorId: DoctorUtils.extractDoctorId(doctor.profilePic),
                           );
                         },
                       ),
@@ -406,6 +407,7 @@ class TopDoctorCard extends StatelessWidget {
   final String department;
   final double rating;
   final String imagePath;
+  final int doctorId;
 
   const TopDoctorCard({
     super.key,
@@ -413,16 +415,17 @@ class TopDoctorCard extends StatelessWidget {
     required this.department,
     required this.rating,
     required this.imagePath,
+    required this.doctorId
   });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => Navigator.of(context).pushNamed('doctor_details'),
+      onTap: () => Navigator.of(context).pushNamed('doctor_details', arguments: doctorId,),
       borderRadius: BorderRadius.circular(8),
       child: Container(
-        width: 110,
-        height: 110,
+        width: 130,
+        height: 130,
         padding: const EdgeInsets.only(top: 10, left: 7),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -482,7 +485,7 @@ class TopDoctorCard extends StatelessWidget {
 
             // Doctor Name
             Text(
-              name,
+              "Dr. $name",
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -499,7 +502,7 @@ class TopDoctorCard extends StatelessWidget {
             // Department
             Text(
               department,
-              maxLines: 2,
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontFamily: 'Roboto',
@@ -517,11 +520,19 @@ class TopDoctorCard extends StatelessWidget {
 
 Widget _loadingDoctorCard() {
   return Container(
-    width: 110,
-    height: 110,
+    width: 130,
+    height: 130,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(8),
       color: const Color(inactiveColor).withAlpha(40),
     ),
   );
+}
+
+class DoctorUtils {
+  static int extractDoctorId(String profilePic) {
+    final parts = profilePic.split('/');
+    debugPrint("doctor Id: ${parts[1]}");
+    return parts.length > 1 ? int.parse(parts[1]) : 0;
+  }
 }

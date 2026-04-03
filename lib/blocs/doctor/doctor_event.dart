@@ -6,4 +6,10 @@ abstract class DoctorEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class LoadDoctor extends DoctorEvent {}
+class LoadDoctorDetails extends DoctorEvent {
+  final int doctorId;
+  const LoadDoctorDetails({required this.doctorId});
+
+  @override
+  List<Object?> get props => [doctorId];
+}

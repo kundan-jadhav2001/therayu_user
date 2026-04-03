@@ -4,19 +4,21 @@ import 'package:therayu_user/blocs/doctor/doctor_bloc.dart';
 import 'package:therayu_user/blocs/doctor/doctor_event.dart';
 import 'package:therayu_user/blocs/doctor/doctor_state.dart';
 import 'package:therayu_user/models/doctor_model.dart';
+import 'package:therayu_user/models/responses/doctor_profile_response_model.dart';
 import 'package:therayu_user/screens/doctor_details_screen_components/doctor_availability_screen.dart';
 import 'package:therayu_user/screens/doctor_details_screen_components/doctor_details_screen.dart';
 import 'package:therayu_user/screens/doctor_details_screen_components/doctor_review_screen.dart';
 import 'package:therayu_user/utils/colors.dart';
 
 class DoctorDetailsMainScreen extends StatelessWidget {
-  const DoctorDetailsMainScreen({super.key});
+  final int doctorId;
+  const DoctorDetailsMainScreen({super.key, required this.doctorId});
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     return BlocProvider(
-      create: (_) => DoctorBloc()..add(LoadDoctor()),
+      create: (_) => DoctorBloc()..add(LoadDoctorDetails(doctorId: doctorId)),
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
@@ -37,8 +39,7 @@ class DoctorDetailsMainScreen extends StatelessWidget {
         body: BlocBuilder<DoctorBloc, DoctorState>(
           builder: (context, state) {
             final isLoading = state is DoctorLoading;
-            final doctor = state is DoctorLoaded ? state.doctor : null;
-            final reviews = state is DoctorLoaded ? state.reviews : null;
+            final doctor = state is DoctorLoaded ? state.doctorDetails : null;
 
             if (state is DoctorError) {
               return Center(child: Text(state.message));
@@ -65,7 +66,7 @@ class DoctorDetailsMainScreen extends StatelessWidget {
                           isLoading: isLoading,
                         ),
                         DoctorReviewScreen(
-                          reviews: reviews,
+                          reviews: doctor?.reviews,
                           isLoading: isLoading,
                         ),
                       ],
@@ -82,7 +83,7 @@ class DoctorDetailsMainScreen extends StatelessWidget {
 
   Widget _buildDoctorProfileHeader({
     required double screenWidth,
-    required DoctorModel? doctor,
+    required DoctorProfileResponseModel? doctor,
     bool isLoading = true,
   }) {
     return SizedBox(
@@ -119,16 +120,27 @@ class DoctorDetailsMainScreen extends StatelessWidget {
                   ? CircleAvatar(
                       backgroundColor: const Color(inactiveColor).withAlpha(40),
                     )
-                  : doctor == null
+                  : doctor?.basicDetails.profilePic == null
                   ? CircleAvatar(
                       backgroundColor: const Color(inactiveColor).withAlpha(40),
                     )
-                  : ClipOval(
-                      // load doctor profile image using network image widget
-                      child: Image.asset(
-                        'assets/images/doctor_profile_image.png',
-                        fit: BoxFit.cover,
-                      ),
+                  : CircleAvatar(
+                      radius: 40,
+                      backgroundColor: Colors.grey.shade200,
+                      backgroundImage:
+                          (doctor?.basicDetails.profilePic != null &&
+                              doctor!.basicDetails.profilePic.isNotEmpty && doctor.basicDetails.profilePic.startsWith('http'))
+                          ? NetworkImage(doctor.basicDetails.profilePic)
+                          : null,
+                      child:
+                          (doctor?.basicDetails.profilePic == null ||
+                              doctor!.basicDetails.profilePic.isEmpty)
+                          ? const Icon(
+                              Icons.person,
+                              size: 40,
+                              color: Colors.grey,
+                            )
+                          : null,
                     ),
             ),
           ),
@@ -152,7 +164,7 @@ class DoctorDetailsMainScreen extends StatelessWidget {
                   )
                 else if (doctor != null)
                   Text(
-                    "Dr. ${doctor.firstName} ${doctor.lastName}",
+                    "Dr. ${doctor.basicDetails.fullName}",
                     style: const TextStyle(
                       fontFamily: "Poppins",
                       color: Color(primaryColor),
@@ -172,7 +184,7 @@ class DoctorDetailsMainScreen extends StatelessWidget {
                   )
                 else if (doctor != null)
                   Text(
-                    doctor.speciality,
+                    doctor.basicDetails.specialisation,
                     style: const TextStyle(
                       fontFamily: "Poppins",
                       color: Color(primaryColor),

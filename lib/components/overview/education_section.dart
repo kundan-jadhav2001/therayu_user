@@ -4,7 +4,7 @@ import 'package:therayu_user/models/overview/education_model.dart';
 import 'package:therayu_user/utils/colors.dart';
 
 class EducationSection extends StatelessWidget {
-  final List<EducationModel> educations;
+  final List<String> educations;
   const EducationSection({super.key, required this.educations});
 
   @override
@@ -52,7 +52,7 @@ class EducationSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        education.specialization,
+                        education,
                         style: const TextStyle(
                           color: Color(primaryColor),
                           fontFamily: "PoppinsRegular",
@@ -61,26 +61,26 @@ class EducationSection extends StatelessWidget {
                           letterSpacing: -0.32,
                         ),
                       ),
-                      Text(
-                        education.universityName,
-                        style: const TextStyle(
-                          color: Color(0xFF797373),
-                          fontFamily: "PoppinsRegular",
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          letterSpacing: -0.32,
-                        ),
-                      ),
-                      Text(
-                        '${education.start} - ${education.end}',
-                        style: const TextStyle(
-                          color: Color(primaryColor),
-                          fontFamily: "PoppinsRegular",
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: -0.32,
-                        ),
-                      ),
+                      // Text(
+                      //   education.universityName,
+                      //   style: const TextStyle(
+                      //     color: Color(0xFF797373),
+                      //     fontFamily: "PoppinsRegular",
+                      //     fontSize: 13,
+                      //     fontWeight: FontWeight.w400,
+                      //     letterSpacing: -0.32,
+                      //   ),
+                      // ),
+                      // Text(
+                      //   '${education.start} - ${education.end}',
+                      //   style: const TextStyle(
+                      //     color: Color(primaryColor),
+                      //     fontFamily: "PoppinsRegular",
+                      //     fontSize: 13,
+                      //     fontWeight: FontWeight.w500,
+                      //     letterSpacing: -0.32,
+                      //   ),
+                      // ),
                     ],
                   ),
                 ],
