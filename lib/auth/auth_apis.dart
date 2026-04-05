@@ -75,7 +75,7 @@ class AuthApis {
       if (response.statusCode == 200) {
         _showSnackBar(
           context: context,
-          message: "OTP sent successfully! Use: 123456 (Test OTP)",
+          message: "OTP sent successfully",
           isSuccess: true,
         );
         onSuccess();
