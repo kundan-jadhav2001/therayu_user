@@ -38,7 +38,7 @@ class DoctorDetailsMainScreen extends StatelessWidget {
         ),
         body: BlocBuilder<DoctorBloc, DoctorState>(
           builder: (context, state) {
-            final isLoading = state is DoctorLoading;
+            final isLoading = state is DoctorLoading || state is DoctorInitial;
             final doctor = state is DoctorLoaded ? state.doctorDetails : null;
 
             if (state is DoctorError) {
@@ -62,7 +62,7 @@ class DoctorDetailsMainScreen extends StatelessWidget {
                           isLoading: isLoading,
                         ),
                         DoctorAvailabilityScreen(
-                          doctor: doctor,
+                          doctorId: this.doctorId,
                           isLoading: isLoading,
                         ),
                         DoctorReviewScreen(
@@ -129,7 +129,8 @@ class DoctorDetailsMainScreen extends StatelessWidget {
                       backgroundColor: Colors.grey.shade200,
                       backgroundImage:
                           (doctor?.basicDetails.profilePic != null &&
-                              doctor!.basicDetails.profilePic.isNotEmpty && doctor.basicDetails.profilePic.startsWith('http'))
+                              doctor!.basicDetails.profilePic.isNotEmpty &&
+                              doctor.basicDetails.profilePic.startsWith('http'))
                           ? NetworkImage(doctor.basicDetails.profilePic)
                           : null,
                       child:

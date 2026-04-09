@@ -287,7 +287,7 @@ class _ExploreTabState extends State<ExploreTab> {
                   return Column(
                     children: [
                       SizedBox(
-                        height: 162,
+                        height: 170,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: state.topDoctorResponse.content.length,
