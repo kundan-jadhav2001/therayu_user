@@ -3,16 +3,14 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:therayu_user/utils/constants.dart';
 
-class AuthApis {  
-  // android emulator localhost
-  final baseUrl = 'http://10.0.2.2:8081/admin/auth';
-  
+class AuthApis {
   final FlutterSecureStorage storage = const FlutterSecureStorage();
-  final Duration requestTimeoutDuration = const Duration(seconds: 10); 
+  final Duration requestTimeoutDuration = const Duration(seconds: 10);
 
-  // Default role 
-  final String defaultRole = "PATIENT"; // PATIENT, DOCTOR, INSTRUCTOR
+  // Default role
+  final String defaultRole = "USER"; // PATIENT, DOCTOR, INSTRUCTOR
 
   // Check internet connectivity
   Future<bool> isConnectedToInternet({required BuildContext context}) async {
@@ -20,9 +18,9 @@ class AuthApis {
     if (connectivityResult.contains(ConnectivityResult.none)) {
       debugPrint('No internet connection');
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("No internet connection")),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text("No internet connection")));
       }
       return false;
     }
@@ -49,13 +47,15 @@ class AuthApis {
     };
 
     final jsonBody = json.encode(body);
-    debugPrint("---Calling $baseUrl/request-otp");
+    debugPrint(
+      "---Calling ${AppConstant.baseAdminUrl}}/admin/auth/request-otp",
+    );
     debugPrint("---Request body: $jsonBody");
 
     try {
       final http.Response response = await http
           .post(
-            Uri.parse('$baseUrl/request-otp'),
+            Uri.parse('${AppConstant.baseAdminUrl}/admin/auth/request-otp'),
             headers: {'Content-Type': 'application/json'},
             body: jsonBody,
           )
@@ -75,7 +75,7 @@ class AuthApis {
       if (response.statusCode == 200) {
         _showSnackBar(
           context: context,
-          message: "OTP sent successfully! Use: 123456 (Test OTP)",
+          message: "OTP sent successfully",
           isSuccess: true,
         );
         onSuccess();
@@ -90,7 +90,7 @@ class AuthApis {
         } catch (e) {
           debugPrint("Error parsing error response: $e");
         }
-        
+
         _showSnackBar(
           context: context,
           message: errorMessage,
@@ -129,13 +129,13 @@ class AuthApis {
     };
 
     final jsonBody = json.encode(body);
-    debugPrint("---Calling $baseUrl/signup");
+    debugPrint("---Calling ${AppConstant.baseAdminUrl}/admin/auth/signup");
     debugPrint("---Request body: $jsonBody");
 
     try {
       final http.Response response = await http
           .post(
-            Uri.parse('$baseUrl/signup'),
+            Uri.parse('${AppConstant.baseAdminUrl}/admin/auth/signup'),
             headers: {'Content-Type': 'application/json'},
             body: jsonBody,
           )
@@ -154,7 +154,7 @@ class AuthApis {
 
       if (response.statusCode == 200) {
         final decodedBody = json.decode(response.body);
-        
+
         await storage.write(
           key: 'accessToken',
           value: decodedBody['accessToken'],
@@ -170,24 +170,21 @@ class AuthApis {
           key: 'refreshToken',
           value: decodedBody['refreshToken'],
         );
-        await storage.write(
-          key: 'role',
-          value: decodedBody['role'] ?? role,
-        );
+        await storage.write(key: 'role', value: decodedBody['role'] ?? role);
         await storage.write(key: 'mobile', value: mobile);
 
         _showSnackBar(
           context: context,
-          message: "Registration successful! Please login.",
+          message: "Registration successful!",
           isSuccess: true,
         );
 
-        // Redirect to login page
+        // Redirect to create account page
         await Future.delayed(const Duration(seconds: 1));
         if (context.mounted) {
           Navigator.pushNamedAndRemoveUntil(
             context,
-            'login',
+            '/',
             (Route<dynamic> route) => false,
           );
         }
@@ -202,7 +199,7 @@ class AuthApis {
         } catch (e) {
           debugPrint("Error parsing error response: $e");
         }
-        
+
         _showSnackBar(
           context: context,
           message: errorMessage,
@@ -239,13 +236,13 @@ class AuthApis {
     };
 
     final jsonBody = json.encode(body);
-    debugPrint("---Calling $baseUrl/signin");
+    debugPrint("---Calling ${AppConstant.baseAdminUrl}/admin/auth/signin");
     debugPrint("---Request body: $jsonBody");
 
     try {
       final http.Response response = await http
           .post(
-            Uri.parse('$baseUrl/signin'),
+            Uri.parse('${AppConstant.baseAdminUrl}/admin/auth/signin'),
             headers: {'Content-Type': 'application/json'},
             body: jsonBody,
           )
@@ -280,27 +277,20 @@ class AuthApis {
           key: 'refreshToken',
           value: decodedBody['refreshToken'],
         );
-        await storage.write(
-          key: 'role',
-          value: decodedBody['role'] ?? role,
-        );
+        await storage.write(key: 'role', value: decodedBody['role'] ?? role);
         await storage.write(key: 'mobile', value: mobile);
 
         _showSnackBar(
           context: context,
-          message: "✅ Login successful!",
+          message: "Login successful!",
           isSuccess: true,
         );
 
-        // Redirect to home page
-        await Future.delayed(const Duration(seconds: 1));
-        if (context.mounted) {
-          Navigator.pushNamedAndRemoveUntil(
-            context,
-            'home',
-            (Route<dynamic> route) => false,
-          );
-        }
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          '/',
+          (Route<dynamic> route) => false,
+        );
       } else {
         // Parse error message from backend
         String errorMessage = "Login failed";
@@ -312,7 +302,7 @@ class AuthApis {
         } catch (e) {
           debugPrint("Error parsing error response: $e");
         }
-        
+
         _showSnackBar(
           context: context,
           message: errorMessage,
@@ -344,13 +334,13 @@ class AuthApis {
     final Map<String, String> body = {"refreshToken": refreshToken};
     final jsonBody = json.encode(body);
 
-    debugPrint("---Calling $baseUrl/refresh");
+    debugPrint("---Calling ${AppConstant.baseAdminUrl}/admin/auth/refresh");
     debugPrint("---Request body: $jsonBody");
 
     try {
       final http.Response response = await http
           .post(
-            Uri.parse('$baseUrl/refresh'),
+            Uri.parse('${AppConstant.baseAdminUrl}/admin/auth/refresh'),
             headers: {'Content-Type': 'application/json'},
             body: jsonBody,
           )
@@ -367,7 +357,7 @@ class AuthApis {
 
       if (response.statusCode == 200) {
         final decodedBody = json.decode(response.body);
-        
+
         await storage.write(
           key: 'accessToken',
           value: decodedBody['accessToken'],
@@ -414,16 +404,16 @@ class AuthApis {
     try {
       // Clear all stored data
       await storage.deleteAll();
-      
+
       debugPrint("---Logged out successfully");
-      
+
       if (context.mounted) {
         _showSnackBar(
           context: context,
           message: "Logged out successfully",
           isSuccess: true,
         );
-        
+
         // Redirect to login
         Navigator.pushNamedAndRemoveUntil(
           context,
@@ -472,5 +462,39 @@ class AuthApis {
     debugPrint("---Access Token: $accessToken");
     debugPrint("---Refresh Token: $refreshToken");
     debugPrint("---Expires In: $expiresIn");
+  }
+
+  Future<int> requestUserId({required String accessToken}) async {
+    final http.Response userIdResponse = await http
+        .get(
+          Uri.parse('${AppConstant.baseAdminUrl}/admin/user/get_id'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $accessToken',
+          },
+        )
+        .timeout(
+          requestTimeoutDuration,
+          onTimeout: () {
+            return http.Response(
+              'Request timed out after ${requestTimeoutDuration.inSeconds} seconds',
+              408,
+            );
+          },
+        );
+
+    debugPrint(
+      "auth apis for user id : ${userIdResponse.statusCode} ${userIdResponse.body}",
+    );
+    if (userIdResponse.statusCode == 200) {
+      storage.write(key: "userId", value: userIdResponse.body);
+    }
+    return userIdResponse.statusCode;
+  }
+
+  Future<bool> isUserProfileCreated() async {
+    String? userId = await storage.read(key: "userId");
+
+    return userId != null ? true : false;
   }
 }

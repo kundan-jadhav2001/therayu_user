@@ -24,3 +24,16 @@ class SplashImages {
   static const String splashAnimatedVector =
       "assets/images/splash_screen/splash_vector.png";
 }
+
+class ServiceIcons {
+  static const String physiotherapy =
+      "assets/icons/service_icons/therapy_outlined.svg";
+
+  static const String yoga = "assets/icons/service_icons/yoga.svg";
+
+  static const String lab = "assets/icons/service_icons/science.svg";
+
+  static const String ayurvedic = "assets/icons/service_icons/eco.svg";
+
+  static String? get therapy_outlined => null;
+}

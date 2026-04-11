@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:therayu_user/utils/colors.dart';
 
 class CustomButton extends StatefulWidget {
   final String text;
@@ -11,10 +10,8 @@ class CustomButton extends StatefulWidget {
     super.key,
     required this.text,
     required this.onPressed,
-    this.width =
-        251, // Now it can be changed where custom button is used otherwise remain default as 251
-    this.height =
-        58, // Now it can be changed where custom button is used otherwise remain default as 58
+    this.width = 251,
+    this.height = 58,
     this.fontSize = 24,
     this.lineHeight = 21 / 24,
     this.letterSpacing = -0.32,
@@ -30,19 +27,17 @@ class _CustomButtonState extends State<CustomButton> {
 
   @override
   Widget build(BuildContext context) {
-    // Gradient colors
-    final normalColor = const Color(buttonPrimary);
-    final hoverStart = const Color(buttonHoverStart);
-    final hoverEnd = const Color(buttonHoverEnd);
+    // ✅ SAFE COLORS (no dependency on constants)
+    final Color normalColor = const Color(0xFF1C4F65);
+    final Color hoverStart = const Color(0xFF3FA5B1);
+    final Color hoverEnd = const Color(0xFF7CB342);
 
     return MouseRegion(
       onEnter: (_) => setState(() => isHovered = true),
       onExit: (_) => setState(() => isHovered = false),
       child: SizedBox(
-        width: widget
-            .width, // Now it can be changed where custom button is used otherwise remain default as 251
-        height: widget
-            .height, // Now it can be changed where custom button is used otherwise remain default as 58
+        width: widget.width,
+        height: widget.height,
         child: ElevatedButton(
           onPressed: widget.onPressed,
           style: ElevatedButton.styleFrom(
@@ -56,7 +51,7 @@ class _CustomButtonState extends State<CustomButton> {
           ),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOutBack,
+            curve: Curves.easeInOut,
             decoration: BoxDecoration(
               gradient: isHovered
                   ? LinearGradient(
