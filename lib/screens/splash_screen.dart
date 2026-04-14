@@ -141,6 +141,7 @@ class _SplashScreenState extends State<SplashScreen>
     if (refreshToken != null) {
       if (await AuthApis().getNewAccessToken(context: context) == 200) {
         redirectLogic();
+        return;
       }
     }
     if (mounted) {
