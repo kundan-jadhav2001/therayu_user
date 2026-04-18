@@ -1,41 +1,42 @@
-// lib/blocs/active_courses/active_courses_state.dart
-
+import 'package:equatable/equatable.dart';
 import 'package:therayu_user/models/yoga_models.dart';
 
-class ActiveCoursesState {
-  final bool isActiveCourseLoading;
-  final bool isPastCoursesLoading;
+abstract class ActiveCoursesState extends Equatable {
+  const ActiveCoursesState();
+  @override
+  List<Object?> get props => [];
+}
 
+class ActiveCoursesInitial extends ActiveCoursesState {}
+
+class ActiveCoursesLoading extends ActiveCoursesState {}
+
+class ActiveCoursesLoaded extends ActiveCoursesState {
   final List<UserOngoingSessionModel> activeCourses;
   final List<UserPastSessionModel> pastCourses;
 
-  final String? activeCoursesError;
-  final String? pastCoursesError;
-
-  const ActiveCoursesState({
-    this.isActiveCourseLoading = false,
-    this.isPastCoursesLoading = false,
-    this.activeCourses = const [],
-    this.pastCourses = const [],
-    this.activeCoursesError,
-    this.pastCoursesError,
+  const ActiveCoursesLoaded({
+    required this.activeCourses,
+    required this.pastCourses,
   });
 
-  ActiveCoursesState copyWith({
-    bool? isActiveCourseLoading,
-    bool? isPastCoursesLoading,
+  ActiveCoursesLoaded copyWith({
     List<UserOngoingSessionModel>? activeCourses,
     List<UserPastSessionModel>? pastCourses,
-    String? activeCoursesError,
-    String? pastCoursesError,
   }) {
-    return ActiveCoursesState(
-      isActiveCourseLoading: isActiveCourseLoading ?? this.isActiveCourseLoading,
-      isPastCoursesLoading: isPastCoursesLoading ?? this.isPastCoursesLoading,
+    return ActiveCoursesLoaded(
       activeCourses: activeCourses ?? this.activeCourses,
       pastCourses: pastCourses ?? this.pastCourses,
-      activeCoursesError: activeCoursesError ?? this.activeCoursesError,
-      pastCoursesError: pastCoursesError ?? this.pastCoursesError,
     );
   }
+
+  @override
+  List<Object?> get props => [activeCourses, pastCourses];
+}
+
+class ActiveCoursesError extends ActiveCoursesState {
+  final String message;
+  const ActiveCoursesError({required this.message});
+  @override
+  List<Object?> get props => [message];
 }

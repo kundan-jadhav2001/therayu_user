@@ -5,16 +5,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:therayu_user/models/yoga_models.dart';
+import 'package:therayu_user/services/user_service.dart';
+import 'package:therayu_user/utils/constants.dart';
 
 class CoursesService {
   // Yoga service runs on 8082 — separate from auth service on 8081
-  static const String _baseUrl = 'http://10.0.2.2:8083/api/user';
+  static const String _baseUrl = "${AppConstant.baseUserUrl}/api/user";
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
   final Duration _timeout = const Duration(seconds: 10);
 
   Future<Map<String, String>> _headersWithToken() async {
     final token = await _storage.read(key: 'accessToken');
+    debugPrint("Bearer $token");
     return {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
@@ -55,6 +58,22 @@ class CoursesService {
   // CoursesBloc calls → TopCourseModel / TopInstructorModel
   // (matches courses_state and courses_screen)
   // ──────────────────────────────────────────────────────────────
+
+  // for top courses and instructor, recommended courses
+  Future<Map<String, dynamic>> getSessions() async {
+    final userId = await _getUserId();
+    final json = await _get('/$userId/session');
+    await Future.delayed(Duration(seconds: 4));
+    return json;
+  }
+
+  // for active and past courses
+  Future<Map<String, dynamic>> getActiveAndPastCourses() async {
+    final userId = await _getUserId();
+    final json = await _get('/$userId/sessions');
+    await Future.delayed(Duration(seconds: 4));
+    return json;
+  }
 
   Future<List<TopCourseModel>> fetchTopCourses() async {
     final userId = await _getUserId();

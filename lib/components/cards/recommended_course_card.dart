@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:therayu_user/models/course_model.dart';
+import 'package:therayu_user/models/yoga_models.dart';
 import 'package:therayu_user/utils/colors.dart';
 
 class RecommendedCourseCard extends StatelessWidget {
-  final CourseModel course;
+  final TopCourseModel course;
   const RecommendedCourseCard({super.key, required this.course});
 
   @override
@@ -136,7 +136,7 @@ class RecommendedCourseCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  course.title,
+                  course.sessionTitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(

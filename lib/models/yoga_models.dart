@@ -3,8 +3,11 @@
 // ─────────────────────────────────────────────────────────────
 
 // ── TopCoursesDTO ──────────────────────────────────────────────
+import 'package:therayu_user/utils/enum_parser.dart';
+import 'package:therayu_user/utils/enums.dart';
+
 class TopCourseModel {
-  final String difficultyLevel;
+  final CourseLevel difficultyLevel;
   final String sessionTitle;
   final String sessionTime; // "HH:mm - HH:mm"
   final double price;
@@ -26,7 +29,11 @@ class TopCourseModel {
 
   factory TopCourseModel.fromJson(Map<String, dynamic> json) {
     return TopCourseModel(
-      difficultyLevel: json['difficultyLevel'] ?? '',
+      difficultyLevel: enumFromString(
+        CourseLevel.values,
+        json['difficultyLevel']?.toString(),
+        fallback: CourseLevel.beginner,
+      ),
       sessionTitle: json['sessionTitle'] ?? '',
       sessionTime: json['session_time'] ?? '',
       price: (json['price'] as num?)?.toDouble() ?? 0.0,

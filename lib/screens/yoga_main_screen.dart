@@ -10,6 +10,8 @@ import 'package:therayu_user/blocs/active_courses/active_courses_bloc.dart';
 import 'package:therayu_user/blocs/active_courses/active_courses_event.dart';
 import 'package:therayu_user/blocs/courses/courses_bloc.dart';
 import 'package:therayu_user/blocs/courses/courses_event.dart';
+import 'package:therayu_user/blocs/session/session_bloc.dart';
+import 'package:therayu_user/blocs/session/session_event.dart';
 import 'package:therayu_user/screens/yoga_main_components/active_courses_screen.dart';
 import 'package:therayu_user/screens/yoga_main_components/courses_screen.dart';
 import 'package:therayu_user/services/courses_service.dart';
@@ -30,13 +32,8 @@ class YogaMainScreen extends StatelessWidget {
               CoursesBloc(CoursesService(), InstructorService())
                 ..add(const LoadCoursesScreen()),
         ),
-        BlocProvider(
-          // [BACKEND] LoadActiveCoursesScreen event fires immediately to fetch
-          // ongoing and past sessions via ActiveCoursesBloc.
-          create: (_) =>
-              ActiveCoursesBloc(CoursesService())
-                ..add(const LoadActiveCoursesScreen()),
-        ),
+        BlocProvider(create: (_) => SessionBloc()..add(LoadSessions())),
+        BlocProvider(create: (_) => ActiveCoursesBloc()..add(LoadActiveAndPastCourses()),),
       ],
       child: DefaultTabController(
         length: 2,
@@ -74,10 +71,8 @@ class YogaMainScreen extends StatelessWidget {
           ),
           body: const TabBarView(
             children: [
-              // [BACKEND] userId: 0 is a placeholder — actual userId is read
-              // from FlutterSecureStorage inside CoursesService / ActiveCoursesBloc.
-              CoursesScreen(userId: 0),
-              ActiveCoursesScreen(userId: 0),
+              CoursesScreen(),
+              ActiveCoursesScreen(),
             ],
           ),
         ),

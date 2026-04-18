@@ -18,101 +18,126 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:therayu_user/blocs/courses/courses_bloc.dart';
-import 'package:therayu_user/blocs/courses/courses_state.dart';
-import 'package:therayu_user/components/cards/course_card.dart';
+import 'package:therayu_user/blocs/session/session_bloc.dart';
+import 'package:therayu_user/blocs/session/session_state.dart';
 import 'package:therayu_user/components/cards/instructor_card.dart';
 import 'package:therayu_user/components/cards/recommended_course_card.dart';
-import 'package:therayu_user/models/course_model.dart';
+import 'package:therayu_user/components/cards/top_course_card.dart';
 import 'package:therayu_user/models/yoga_models.dart'; // [BACKEND] TopCourseModel, TopInstructorModel
 import 'package:therayu_user/utils/colors.dart';
 
 class CoursesScreen extends StatelessWidget {
-  // [BACKEND] userId accepted as param; actual API calls use secure storage.
-  final int userId;
-  const CoursesScreen({super.key, required this.userId});
+  const CoursesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              "Top Courses",
-              style: TextStyle(
-                fontFamily: "PoppinsRegular",
-                color: Color(primaryColor),
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-                letterSpacing: -0.32,
+    return BlocBuilder<SessionBloc, SessionState>(
+      builder: (context, state) {
+        if (state is SessionError) {
+          return Center(child: Text(state.message));
+        }
+        if (state is SessionLoading) {
+          return SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24.0,
+                vertical: 16.0,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    height: 24,
+                    width: 150,
+                    decoration: BoxDecoration(
+                      color: const Color(inactiveColor).withAlpha(40),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildTopThreeCoursesLoadingState(),
+                  Container(
+                    height: 24,
+                    width: 150,
+                    decoration: BoxDecoration(
+                      color: const Color(inactiveColor).withAlpha(40),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildTopInstructorLoadingState(),
+                  const SizedBox(height: 16),
+                  Container(
+                    height: 24,
+                    width: 150,
+                    decoration: BoxDecoration(
+                      color: const Color(inactiveColor).withAlpha(40),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildRecommendedCoursesLoadingState(),
+                ],
               ),
             ),
-            const SizedBox(height: 16),
-            BlocBuilder<CoursesBloc, CoursesState>(
-              buildWhen: (prev, curr) =>
-                  prev.isTopCoursesLoading != curr.isTopCoursesLoading ||
-                  prev.topCourses != curr.topCourses,
-              builder: (context, state) {
-                if (state.isTopCoursesLoading) {
-                  return _buildTopThreeCoursesLoadingState();
-                }
-                // [BACKEND] state.topCourses is now List<TopCourseModel>
-                return _buildTopThreeCoursesList(context, []);
-              },
-            ),
-            const Text(
-              "Top Instructors",
-              style: TextStyle(
-                fontFamily: "PoppinsRegular",
-                color: Color(primaryColor),
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-                letterSpacing: -0.32,
+          );
+        }
+        if (state is SessionLoaded) {
+          if(state.topInstructors.isEmpty) {
+            return Center(child: Text("No Instructor Yet!"));
+          }
+          return SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24.0,
+                vertical: 16.0,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    "Top Courses",
+                    style: TextStyle(
+                      fontFamily: "Poppins",
+                      color: Color(primaryColor),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                      letterSpacing: -0.32,
+                    ),
+                  ),
+                  _buildTopThreeCoursesList(context, state.topCourses),
+                  const Text(
+                    "Top Instructors",
+                    style: TextStyle(
+                      fontFamily: "Poppins",
+                      color: Color(primaryColor),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                      letterSpacing: -0.32,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildTopInstructorsList(state.topInstructors),
+                  const SizedBox(height: 16),
+                  const Text(
+                    "Recommended",
+                    style: TextStyle(
+                      fontFamily: "Poppins",
+                      color: Color(primaryColor),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                      letterSpacing: -0.32,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildRecommendCoursesList(context, state.recommendedCourses),
+                ],
               ),
             ),
-            const SizedBox(height: 16),
-            BlocBuilder<CoursesBloc, CoursesState>(
-              buildWhen: (prev, curr) =>
-                  prev.isInstructorsLoading != curr.isInstructorsLoading ||
-                  prev.topInstructors != curr.topInstructors,
-              builder: (context, state) {
-                if (state.isInstructorsLoading) {
-                  return _buildTopInstructorLoadingState();
-                }
-                // [BACKEND] state.topInstructors is now List<TopInstructorModel>
-                return _buildTopInstructorsList(state.topInstructors);
-              },
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              "Recommended",
-              style: TextStyle(
-                fontFamily: "PoppinsRegular",
-                color: Color(primaryColor),
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-                letterSpacing: -0.32,
-              ),
-            ),
-            const SizedBox(height: 16),
-            BlocBuilder<CoursesBloc, CoursesState>(
-              buildWhen: (prev, curr) =>
-                  prev.isRecommendedLoading != curr.isRecommendedLoading ||
-                  prev.recommendedCourses != curr.recommendedCourses,
-              builder: (context, state) {
-                if (state.isRecommendedLoading) {
-                  return _buildRecommendedCoursesLoadingState();
-                }
-                // [BACKEND] state.recommendedCourses is now List<TopCourseModel>
-                return _buildRecommendCoursesList(context, []);
-              },
-            ),
-          ],
-        ),
-      ),
+          );
+        }
+        return SizedBox.shrink();
+      },
     );
   }
 
@@ -121,25 +146,33 @@ class CoursesScreen extends StatelessWidget {
   // [BACKEND] BuildContext added to enable navigation on View button tap.
   Widget _buildTopThreeCoursesList(
     BuildContext context,
-    List<CourseModel> courses,
+    List<TopCourseModel> courses,
   ) {
+    if (courses.isEmpty) {
+      return Container(
+        height: 120,
+        alignment: Alignment.center,
+        child: Text("No Courses yet!"),
+      );
+    }
     return ListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: courses.length,
       itemBuilder: (context, index) {
         final course = courses[index];
-        return CourseCard(
+        return TopCourseCard(
           course: course,
           onEnrollPressed: () {},
           leftWidget: Expanded(
             child: OutlinedButton(
               // [BACKEND] Navigates to course_details with sessionId from API data
-              onPressed: () => Navigator.pushNamed(
-                context,
-                'course_details',
-                arguments: {'sessionId': course.id},
-              ),
+              onPressed: null,
+              // onPressed: () => Navigator.pushNamed(
+              //   context,
+              //   'course_details',
+              //   arguments: {'sessionId': course.id},
+              // ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(secondaryColor),
                 backgroundColor: const Color(0xFFFFFFFF),
@@ -239,7 +272,7 @@ class CoursesScreen extends StatelessWidget {
   // [BACKEND] BuildContext added to enable navigation on card tap.
   Widget _buildRecommendCoursesList(
     BuildContext context,
-    List<CourseModel> courses,
+    List<TopCourseModel> courses,
   ) {
     return Container(
       height: 270,

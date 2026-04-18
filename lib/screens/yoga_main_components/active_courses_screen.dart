@@ -23,70 +23,86 @@ import 'package:therayu_user/models/yoga_models.dart'; // [BACKEND] UserOngoingS
 import 'package:therayu_user/utils/colors.dart';
 
 class ActiveCoursesScreen extends StatelessWidget {
-  // [BACKEND] userId accepted as param; actual API calls use secure storage.
-  final int userId;
-  const ActiveCoursesScreen({super.key, required this.userId});
+  const ActiveCoursesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              "Active Courses",
-              style: TextStyle(
-                fontFamily: "PoppinsRegular",
-                color: Color(primaryColor),
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-                letterSpacing: -0.32,
+    return BlocBuilder<ActiveCoursesBloc, ActiveCoursesState>(
+      builder: (context, state) {
+        if(state is ActiveCoursesError) {
+          return Center(child: Text(state.message));
+        }
+        if(state is ActiveCoursesLoading) {
+          return SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    height: 24,
+                    width: 150,
+                    decoration: BoxDecoration(
+                      color: const Color(inactiveColor).withAlpha(40),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildTopThreeCoursesLoadingState(),
+                  Container(
+                    height: 24,
+                    width: 150,
+                    decoration: BoxDecoration(
+                      color: const Color(inactiveColor).withAlpha(40),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildPastCourseLoadingState()
+                ],
               ),
             ),
-            const SizedBox(height: 16),
-            BlocBuilder<ActiveCoursesBloc, ActiveCoursesState>(
-              // [BACKEND] Fine-grained rebuild: only when loading flag or list changes
-              buildWhen: (prev, curr) =>
-                  prev.isActiveCourseLoading != curr.isActiveCourseLoading ||
-                  prev.activeCourses != curr.activeCourses,
-              builder: (context, state) {
-                if (state.isActiveCourseLoading) {
-                  return _buildTopThreeCoursesLoadingState();
-                }
-                // [BACKEND] state.activeCourses is now List<UserOngoingSessionModel>
-                return _buildActiveCoursesList(state.activeCourses);
-              },
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              "Past Courses",
-              style: TextStyle(
-                fontFamily: "PoppinsRegular",
-                color: Color(primaryColor),
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-                letterSpacing: -0.32,
+          );
+        }
+        if(state is ActiveCoursesLoaded) {
+          return SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    "Active Courses",
+                    style: TextStyle(
+                      fontFamily: "Poppins",
+                      color: Color(primaryColor),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                      letterSpacing: -0.32,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildActiveCoursesList(state.activeCourses),
+                  const SizedBox(height: 16),
+                  const Text(
+                    "Past Courses",
+                    style: TextStyle(
+                      fontFamily: "Poppins",
+                      color: Color(primaryColor),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                      letterSpacing: -0.32,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildPastCoursesGrid(state.pastCourses),
+                ],
               ),
             ),
-            const SizedBox(height: 16),
-            BlocBuilder<ActiveCoursesBloc, ActiveCoursesState>(
-              // [BACKEND] Fine-grained rebuild: only when loading flag or list changes
-              buildWhen: (prev, curr) =>
-                  prev.isPastCoursesLoading != curr.isPastCoursesLoading ||
-                  prev.pastCourses != curr.pastCourses,
-              builder: (context, state) {
-                if (state.isPastCoursesLoading) {
-                  return _buildPastCourseLoadingState();
-                }
-                // [BACKEND] state.pastCourses is now List<UserPastSessionModel>
-                return _buildPastCoursesGrid(state.pastCourses);
-              },
-            ),
-          ],
-        ),
-      ),
+          );
+        }
+        return SizedBox.shrink();
+      }
     );
   }
 
@@ -132,6 +148,9 @@ class ActiveCoursesScreen extends StatelessWidget {
   // ── Past Courses ──────────────────────────────────────────────
   // [BACKEND] Parameter type: List<CourseModel> → List<UserPastSessionModel>
   Widget _buildPastCoursesGrid(List<UserPastSessionModel> courses) {
+    if(courses.isEmpty) {
+      return Text("No Past Courses");
+    }
     return GridView.builder(
       itemCount: courses.length,
       physics: const NeverScrollableScrollPhysics(),
@@ -170,7 +189,6 @@ class ActiveCoursesScreen extends StatelessWidget {
     return Container(
       height: 264,
       width: 202,
-      margin: const EdgeInsets.only(right: 16),
       decoration: BoxDecoration(
         color: const Color(inactiveColor).withAlpha(40),
         borderRadius: BorderRadius.circular(20),

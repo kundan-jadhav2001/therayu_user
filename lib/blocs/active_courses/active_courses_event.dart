@@ -7,10 +7,6 @@ abstract class ActiveCoursesEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class LoadActiveCoursesScreen extends ActiveCoursesEvent {
-  const LoadActiveCoursesScreen();
-}
+class LoadActiveAndPastCourses extends ActiveCoursesEvent {}
 
-class RefreshActiveCoursesScreen extends ActiveCoursesEvent {
-  const RefreshActiveCoursesScreen();
-}
+class RefreshActiveAndPastCourses extends ActiveCoursesEvent {}
