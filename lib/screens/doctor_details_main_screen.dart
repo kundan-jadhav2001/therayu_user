@@ -157,8 +157,9 @@ class _DoctorDetailsMainScreenState extends State<DoctorDetailsMainScreen> {
 
           Positioned(
             top: 80,
-            child: SizedBox(
+            child: Container(
               width: 300,
+              padding: EdgeInsets.only(left: 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

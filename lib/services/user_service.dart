@@ -52,6 +52,9 @@ class UserService {
         headers: headers,
       );
       final jsonBody = jsonDecode(response.body);
+      debugPrint(
+        "Response from top doctors endpoint ${response.statusCode} : $jsonBody",
+      );
       if (response.statusCode == 200) {
         final TopDoctorResponseModel topDoctorResponse =
             TopDoctorResponseModel.fromJson(jsonBody);

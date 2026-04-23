@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:therayu_user/blocs/top_doctor/top_doctor_bloc.dart';
 import 'package:therayu_user/blocs/top_doctor/top_doctor_event.dart';
 import 'package:therayu_user/blocs/top_doctor/top_doctor_state.dart';
@@ -75,6 +76,19 @@ class ExploreTab extends StatefulWidget {
 }
 
 class _ExploreTabState extends State<ExploreTab> {
+  String? _token;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadToken();
+  }
+
+  Future<void> _loadToken() async {
+    final token = await FlutterSecureStorage().read(key: "accessToken");
+    if (mounted) setState(() => _token = token);
+  }
+
   Future<void> _onRefresh() async {
     // Trigger the TopDoctorBloc to load data again
     context.read<TopDoctorBloc>().add(LoadTopDoctor());
@@ -304,6 +318,7 @@ class _ExploreTabState extends State<ExploreTab> {
                               doctorId: DoctorUtils.extractDoctorId(
                                 doctor.profilePic,
                               ),
+                              token: _token,
                             );
                           },
                         ),
@@ -430,6 +445,7 @@ class TopDoctorCard extends StatelessWidget {
   final double rating;
   final String imagePath;
   final int doctorId;
+  final String? token;
 
   const TopDoctorCard({
     super.key,
@@ -438,7 +454,18 @@ class TopDoctorCard extends StatelessWidget {
     required this.rating,
     required this.imagePath,
     required this.doctorId,
+    this.token,
   });
+
+  ImageProvider _resolveImage() {
+    final headers = token != null
+        ? {'Authorization': 'Bearer $token'}
+        : <String, String>{};
+    final url = imagePath.startsWith('http')
+        ? imagePath
+        : "http://72.61.172.11:9001/$imagePath";
+    return NetworkImage(url, headers: headers);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -472,9 +499,10 @@ class TopDoctorCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 20,
-                  backgroundImage: imagePath.startsWith('http')
-                      ? NetworkImage(imagePath)
-                      : null,
+                  backgroundImage: _resolveImage(),
+                  onBackgroundImageError: (exception, stackTrace) {
+                    debugPrint("Error fetching image : $exception");
+                  },
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -558,7 +586,7 @@ Widget _loadingDoctorCard() {
 class DoctorUtils {
   static int extractDoctorId(String profilePic) {
     final parts = profilePic.split('/');
-    debugPrint("doctor Id: ${parts[1]}");
+    debugPrint("extracting doctor id from profile pic link : ${parts[1]}");
     return parts.length > 1 ? int.parse(parts[1]) : 0;
   }
 }
