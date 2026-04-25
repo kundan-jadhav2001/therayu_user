@@ -74,9 +74,9 @@ class UserProfileDetailsScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildUserInfoCard(
-              noOfVisit: personalProfile!.visitsDone,
-              lastVisit: personalProfile!.lastVisit,
-              rating: personalProfile!.healthRating,
+              noOfVisit: personalProfile!.visitsDone ?? 0,
+              lastVisit: personalProfile!.lastVisit ?? DateTime(2025),
+              rating: personalProfile!.healthRating ?? 0,
             ),
             const SizedBox(height: 16),
             _buildHealthSummarySection(
@@ -84,7 +84,7 @@ class UserProfileDetailsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             _buildPreviousReportsSection(
-              previousReports: personalProfile!.reports,
+              previousReports: personalProfile!.reports ?? [],
             ),
           ],
         ),
@@ -206,18 +206,21 @@ class UserProfileDetailsScreen extends StatelessWidget {
           child: Column(
             spacing: 4,
             children: [
-              _buildSummaryRow(title: "Issue", subTitle: healthSummary!.issue),
+              _buildSummaryRow(
+                title: "Issue",
+                subTitle: healthSummary!.issue ?? "",
+              ),
               _buildSummaryRow(
                 title: "Allergies",
-                subTitle: healthSummary.allergies,
+                subTitle: healthSummary.allergies ?? "",
               ),
               _buildSummaryRow(
                 title: "Medications",
-                subTitle: healthSummary.medications,
+                subTitle: healthSummary.medications ?? "",
               ),
               _buildSummaryRow(
                 title: "Life Style",
-                subTitle: healthSummary.lifeStyle,
+                subTitle: healthSummary.lifeStyle ?? "",
               ),
               _buildSummaryRow(
                 title: "sleep Duration",
@@ -295,7 +298,10 @@ class UserProfileDetailsScreen extends StatelessWidget {
           itemCount: previousReports.length,
           itemBuilder: (_, index) {
             final report = previousReports[index];
-            return _buildReportCard(date: report.date, fileName: report.file);
+            return _buildReportCard(
+              date: report.date ?? DateTime(2025),
+              fileName: report.file ?? "",
+            );
           },
           separatorBuilder: (_, _) {
             return const SizedBox(height: 8);
