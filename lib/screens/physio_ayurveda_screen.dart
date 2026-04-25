@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:therayu_user/blocs/top_doctor/top_doctor_bloc.dart';
 import 'package:therayu_user/blocs/top_doctor/top_doctor_event.dart';
 import 'package:therayu_user/blocs/top_doctor/top_doctor_state.dart';
-import 'package:therayu_user/screens/doctor_details_main_screen.dart';
 import 'package:therayu_user/utils/colors.dart';
 import 'physio_ayurved_components/treatment_tab.dart';
 
@@ -19,7 +17,6 @@ class PhysioAyurvedaScreen extends StatelessWidget {
         length: 2,
         child: Scaffold(
           appBar: AppBar(
-            leading: const Icon(Icons.arrow_back, size: 22),
             title: const Text(
               "Physio and Ayurveda",
               style: TextStyle(
@@ -76,17 +73,9 @@ class ExploreTab extends StatefulWidget {
 }
 
 class _ExploreTabState extends State<ExploreTab> {
-  String? _token;
-
   @override
   void initState() {
     super.initState();
-    _loadToken();
-  }
-
-  Future<void> _loadToken() async {
-    final token = await FlutterSecureStorage().read(key: "accessToken");
-    if (mounted) setState(() => _token = token);
   }
 
   Future<void> _onRefresh() async {
@@ -318,7 +307,6 @@ class _ExploreTabState extends State<ExploreTab> {
                               doctorId: DoctorUtils.extractDoctorId(
                                 doctor.profilePic,
                               ),
-                              token: _token,
                             );
                           },
                         ),
@@ -445,7 +433,6 @@ class TopDoctorCard extends StatelessWidget {
   final double rating;
   final String imagePath;
   final int doctorId;
-  final String? token;
 
   const TopDoctorCard({
     super.key,
@@ -454,17 +441,13 @@ class TopDoctorCard extends StatelessWidget {
     required this.rating,
     required this.imagePath,
     required this.doctorId,
-    this.token,
   });
 
   ImageProvider _resolveImage() {
-    final headers = token != null
-        ? {'Authorization': 'Bearer $token'}
-        : <String, String>{};
     final url = imagePath.startsWith('http')
         ? imagePath
         : "http://72.61.172.11:9001/$imagePath";
-    return NetworkImage(url, headers: headers);
+    return NetworkImage(url);
   }
 
   @override
@@ -504,34 +487,41 @@ class TopDoctorCard extends StatelessWidget {
                     debugPrint("Error fetching image : $exception");
                   },
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2FB7B2),
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(14),
-                      bottomLeft: Radius.circular(14),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.star, size: 12, color: Colors.orange),
-                      const SizedBox(width: 2),
-                      Text(
-                        rating.toString(),
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                // show rating only if it is greater than 0
+                rating == 0
+                    ? SizedBox()
+                    : Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2FB7B2),
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(14),
+                            bottomLeft: Radius.circular(14),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.star,
+                              size: 12,
+                              color: Colors.orange,
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              rating.toString(),
+                              style: const TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
               ],
             ),
 
@@ -587,6 +577,6 @@ class DoctorUtils {
   static int extractDoctorId(String profilePic) {
     final parts = profilePic.split('/');
     debugPrint("extracting doctor id from profile pic link : ${parts[1]}");
-    return parts.length > 1 ? int.parse(parts[1]) : 0;
+    return parts.length > 1 ? int.parse(parts[4]) : 0;
   }
 }
