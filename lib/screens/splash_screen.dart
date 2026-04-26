@@ -104,7 +104,6 @@ class _SplashScreenState extends State<SplashScreen>
         int userIdResponse = await AuthApis().requestUserId(
           accessToken: await storage.read(key: "accessToken") ?? "",
         );
-        debugPrint("response from user id : $userIdResponse");
 
         if (userIdResponse == 200) {
           // Redirect to home page
@@ -114,6 +113,7 @@ class _SplashScreenState extends State<SplashScreen>
               'home',
               (Route<dynamic> route) => false,
             );
+            return;
           }
         }
         // user is sign up but not created profile
@@ -123,15 +123,14 @@ class _SplashScreenState extends State<SplashScreen>
             'create_user',
             (Route<dynamic> route) => false,
           );
+          return;
+        }
+      } else {
+        if (mounted) {
+          Navigator.pushReplacementNamed(context, 'home');
         }
       }
 
-      if (mounted) {
-        Navigator.pushReplacementNamed(
-          context,
-          userId != null ? 'home' : 'create_user',
-        );
-      }
       return;
     }
 
@@ -141,10 +140,12 @@ class _SplashScreenState extends State<SplashScreen>
     if (refreshToken != null) {
       if (await AuthApis().getNewAccessToken(context: context) == 200) {
         redirectLogic();
+        return;
       }
     }
     if (mounted) {
       Navigator.pushReplacementNamed(context, 'login');
+      return;
     }
   }
 

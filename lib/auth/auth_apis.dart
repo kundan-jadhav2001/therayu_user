@@ -254,8 +254,7 @@ class AuthApis {
             ),
           );
 
-      debugPrint("---Response: ${response.statusCode}");
-      debugPrint("---Response body: ${response.body}");
+      debugPrint("---Response: ${response.statusCode} : ${response.body}");
 
       if (!context.mounted) return;
 
