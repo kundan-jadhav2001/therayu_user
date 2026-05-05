@@ -13,13 +13,13 @@ import 'blocs/schedule/schedule_bloc.dart';
 import 'blocs/schedule/schedule_event.dart';
 import 'screens/book_appointment_screen.dart';
 import 'screens/bottom_nav_bar.dart';
-import 'screens/splash_screen.dart';
+
 import 'screens/yoga_main_components/course_details_screen.dart';
 import 'screens/yoga_main_screen.dart';
-// import 'feedback_page.dart';
-// import 'about_app_page.dart';
+import 'package:therayu_user/screens/lab_and_scans_screen.dart';
 import 'screens/feedback_page.dart';
 import 'screens/about_app_page.dart';
+
 
 void main() {
   runApp(
@@ -42,12 +42,13 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
       theme: AppConstant.themeData,
-      initialRoute: "/",
+      initialRoute: '/',
       routes: {
-        '/': (context) => const SplashScreen(),
+        '/': (context) => LabSearchBar(),
         'login': (context) => const Login(),
         'signup': (context) => const Signup(),
         'verify_otp': (context) => const VerifyOtpScreen(),
@@ -62,6 +63,9 @@ class MyApp extends StatelessWidget {
         'about_app': (context) => const AboutAppPage(),
         'pill_remainder': (context) => PillReminderScreen(),
         'help_center': (context) => const HelpCenterPage(),
+        
+
+        
         // "onboarding": (context) => OnboardingScreen(),
       },
     );

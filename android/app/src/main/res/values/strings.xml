@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lab_and_scans">Lab and Scans</string>
+    <string name="your_location">Your Location</string>
+    <string name="mumbai_maharashtra">Mumbai, Maharashtra</string>
+    <string name="search_placeholder">Search...</string>
+    <string name="full_body_checkup">Full body checkup</string>
+    <string name="get_tested_in_60_mins">Get tested in 60 minutes</string>
+    <string name="starting_at">Starting at</string>
+    <string name="price_500">500 /-</string>
+    <string name="book_now">Book now</string>
+    <string name="report_progress">Report Progress</string>
+    <string name="sample_collection">Sample Collection</string>
+    <string name="lab_processing">Lab Processing</string>
+    <string name="report_preparation">Report Preparation</string>
+    <string name="report_available">Report Available</string>
+    <string name="prescribed_tests">Prescribed Tests</string>
+    <string name="fasting_blood_sugar">Fasting Blood Sugar</string>
+    <string name="diabetes_tests">Diabetes Tests</string>
+    <string name="services_categories">Services Categories</string>
+    <string name="view_all">View All</string>
+    <string name="blood_tests">Blood Tests</string>
+    <string name="scans_and_imaging">Scans &amp; Imaging</string>
+    <string name="popular_tests">Popular Tests</string>
+    <string name="esr_test">Erythrocyte Sedimentation Rate (ESR) Test</string>
+    <string name="d_and_d_labs">D&amp;D Labs</string>
+    <string name="price_499">Rs. 499</string>
+    <string name="original_price_1000">Rs. 1000</string>
+    <string name="fifty_percent_off">50% OFF</string>
+    <string name="fasting">Fasting</string>
+    <string name="not_required">Not Required</string>
+    <string name="sample">Sample</string>
+    <string name="blood">Blood</string>
+    <string name="report">Report</string>
+    <string name="fifteen_hrs">15 Hrs</string>
+    <string name="top_labs">Top Labs</string>
+    <string name="martin_labs">Martin Labs &amp; Scans</string>
+    <string name="rating_4_8">4.8</string>
+</resources>
