@@ -14,11 +14,13 @@ import 'package:therayu_user/utils/enums.dart';
 class DoctorAvailabilityScreen extends StatefulWidget {
   final int doctorId;
   final bool isLoading;
+  final double? doctorFee;
 
   const DoctorAvailabilityScreen({
     super.key,
     required this.doctorId,
     this.isLoading = false,
+    this.doctorFee,
   });
 
   @override
@@ -72,16 +74,7 @@ class _DoctorAvailabilityScreenState extends State<DoctorAvailabilityScreen>
   // ── Helpers ───────────────────────────────────────────────────────────────
 
   String _dayOfWeek(DateTime date) =>
-      DateFormat('EEE').format(date).toLowerCase();
-
-  /// Parses "HH:mm" or "HH:mm:ss" time strings into a [TimeOfDay].
-  TimeOfDay _parseTime(String t) {
-    final parts = t.split(':');
-    return TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
-  }
-
-  /// Converts [TimeOfDay] → total minutes from midnight.
-  int _toMinutes(TimeOfDay t) => t.hour * 60 + t.minute;
+      DateFormat('EEEE').format(date).toUpperCase();
 
   /// Formats minutes-from-midnight to "hh:mm a" for display.
   String _formatMinutes(int minutes) {
@@ -90,31 +83,6 @@ class _DoctorAvailabilityScreenState extends State<DoctorAvailabilityScreen>
     final period = h < 12 ? 'AM' : 'PM';
     final displayH = h == 0 ? 12 : (h > 12 ? h - 12 : h);
     return '${displayH.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')} $period';
-  }
-
-  /// "HH:mm" key stored in bookedSlots list.
-  String _toKey(int minutes) {
-    final h = (minutes ~/ 60) % 24;
-    final m = minutes % 60;
-    return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
-  }
-
-  /// Generates time-slot strings for [startTime]..[endTime] every [slotDuration] mins.
-  List<String> _generateSlots(
-    String startTime,
-    String endTime,
-    int slotDuration,
-  ) {
-    if (slotDuration <= 0) return [];
-
-    final start = _toMinutes(_parseTime(startTime));
-    final end = _toMinutes(_parseTime(endTime));
-    final slots = <String>[];
-
-    for (var t = start; t + slotDuration <= end; t += slotDuration) {
-      slots.add(_toKey(t)); // "HH:mm" key
-    }
-    return slots;
   }
 
   DateTime _combineDateTime(DateTime date, String slotKey) {
@@ -131,16 +99,18 @@ class _DoctorAvailabilityScreenState extends State<DoctorAvailabilityScreen>
   Future<void> _bookAppointment(String slotKey, Consultation mode) async {
     setState(() => _isBooking = true);
     try {
+      final slotDateTime = _combineDateTime(_selectedDate, slotKey);
       final appointmentId = await _appointmentService.createAppointment(
         drId: widget.doctorId,
         createAppointmentModel: CreateAppointmentModel(
           mode: mode,
           dayOfWeek: _dayOfWeek(_selectedDate),
-          startTime: _combineDateTime(_selectedDate, slotKey),
-          amount: 500.0,
+          startTime: slotDateTime,
+          amount: widget.doctorFee ?? 500.0,
+          appointmentDateTime: slotDateTime,
         ),
       );
-      if (appointmentId != null && mounted) {
+      if (mounted) {
         _showSuccessDialog();
       }
     } catch (e) {
@@ -161,7 +131,7 @@ class _DoctorAvailabilityScreenState extends State<DoctorAvailabilityScreen>
       barrierLabel: 'Success Dialog',
       barrierColor: const Color(0xFFD9D9D9).withAlpha(175),
       transitionDuration: const Duration(milliseconds: 300),
-      pageBuilder: (_, __, ___) => const SizedBox.shrink(),
+      pageBuilder: (_, _, _) => const SizedBox.shrink(),
       transitionBuilder: (ctx, anim1, anim2, child) {
         return SlideTransition(
           position: Tween<Offset>(
@@ -219,10 +189,13 @@ class _DoctorAvailabilityScreenState extends State<DoctorAvailabilityScreen>
               }
               if (state is DoctorAvailabilityLoaded) {
                 final dow = _dayOfWeek(_selectedDate);
-                final dayData = state.availability.availability
-                    .where((d) => d.dayOfWeek == dow)
-                    .firstOrNull;
-                final bookedSlots = state.bookedSlots;
+                // Find the availability data for the selected day
+                final dayData = state.doctorAvailability.firstWhere(
+                  (availability) =>
+                      availability.dayOfWeek?.toLowerCase() ==
+                      dow.toUpperCase(),
+                  orElse: () => state.doctorAvailability.first,
+                );
 
                 return TabBarView(
                   controller: _tabController,
@@ -233,26 +206,18 @@ class _DoctorAvailabilityScreenState extends State<DoctorAvailabilityScreen>
                         'online-${_selectedDate.toIso8601String()}',
                       ),
                       label: 'Online',
-                      availability: dayData?.online != null
-                          ? _generateSlots(
-                              dayData!.online!.startTime,
-                              dayData.online!.endTime,
-                              dayData.online!.slotDuration,
-                            )
-                          : [],
-                      bookedSlots: bookedSlots,
+                      availability: dayData.onlineSlots ?? [],
+                      selectedDate: _selectedDate,
                       selectedSlot: _selectedOnlineSlot,
-                      sessionDuration: dayData?.online?.sessionDuration,
-                      onSlotSelected: (slot) =>
-                          setState(() => _selectedOnlineSlot = slot),
-                      onBook: _isBooking
-                          ? null
-                          : () => _bookAppointment(
+                      onSlotSelected: (slot) {
+                        setState(() => _selectedOnlineSlot = slot);
+                      },
+                      onBook: (_selectedOnlineSlot != null && !_isBooking)
+                          ? () => _bookAppointment(
                               _selectedOnlineSlot!,
                               Consultation.online,
-                            ),
-                      isBooking: _isBooking,
-                      formatMinutes: _formatMinutes,
+                            )
+                          : null,
                     ),
                     // Offline tab
                     _SlotPanel(
@@ -260,27 +225,19 @@ class _DoctorAvailabilityScreenState extends State<DoctorAvailabilityScreen>
                         'offline-${_selectedDate.toIso8601String()}',
                       ),
                       label: 'In-Person',
-                      availability: dayData?.offline != null
-                          ? _generateSlots(
-                              dayData!.offline!.startTime,
-                              dayData.offline!.endTime,
-                              dayData.offline!.slotDuration,
-                            )
-                          : [],
-                      bookedSlots: bookedSlots,
+                      availability: dayData.offlineSlots ?? [],
+                      selectedDate: _selectedDate,
                       selectedSlot: _selectedOfflineSlot,
-                      sessionDuration: dayData?.offline?.sessionDuration,
-                      clinicAddress: dayData?.offline?.clinicAddress,
-                      onSlotSelected: (slot) =>
-                          setState(() => _selectedOfflineSlot = slot),
-                      onBook: _isBooking
-                          ? null
-                          : () => _bookAppointment(
+                      onSlotSelected: (slot) {
+                        setState(() => _selectedOfflineSlot = slot);
+                      },
+                      clinicAddress: dayData.offlineAddress,
+                      onBook: (_selectedOfflineSlot != null && !_isBooking)
+                          ? () => _bookAppointment(
                               _selectedOfflineSlot!,
                               Consultation.inPerson,
-                            ),
-                      isBooking: _isBooking,
-                      formatMinutes: _formatMinutes,
+                            )
+                          : null,
                     ),
                   ],
                 );
@@ -408,40 +365,57 @@ class _DateSelector extends StatelessWidget {
 
 // ── Slot Panel ────────────────────────────────────────────────────────────────
 
-class _SlotPanel extends StatelessWidget {
+class _SlotPanel extends StatefulWidget {
   final String label;
-  final List<String> availability; // list of "HH:mm" slot keys
-  final List<String> bookedSlots; // list of "HH:mm" already-booked keys
+  final List<TimeSlot> availability;
+  final DateTime selectedDate;
   final String? selectedSlot;
-  final int? sessionDuration;
-  final String? clinicAddress;
   final ValueChanged<String> onSlotSelected;
+  final String? clinicAddress;
   final VoidCallback? onBook;
-  final bool isBooking;
-  final String Function(int minutes) formatMinutes;
 
   const _SlotPanel({
     super.key,
     required this.label,
     required this.availability,
-    required this.bookedSlots,
+    required this.selectedDate,
     required this.selectedSlot,
     required this.onSlotSelected,
     required this.onBook,
-    required this.isBooking,
-    required this.formatMinutes,
-    this.sessionDuration,
     this.clinicAddress,
   });
 
-  int _keyToMinutes(String key) {
-    final parts = key.split(':');
-    return int.parse(parts[0]) * 60 + int.parse(parts[1]);
+  @override
+  State<_SlotPanel> createState() => _SlotPanelState();
+}
+
+class _SlotPanelState extends State<_SlotPanel> {
+  bool _isSlotDisabled(TimeSlot slot) {
+    // Booked slots are disabled
+    if (slot.booked) return true;
+
+    // Check if slot is less than 1 hour from now
+    final now = DateTime.now();
+    final slotTime = _parseSlotTime(widget.selectedDate, slot.startTime);
+
+    // If slot is before now or within 1 hour from now, disable it
+    return slotTime.isBefore(now.add(const Duration(hours: 1)));
+  }
+
+  DateTime _parseSlotTime(DateTime date, String timeStr) {
+    final parts = timeStr.split(':');
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+      int.parse(parts[0]),
+      int.parse(parts[1]),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    if (availability.isEmpty) {
+    if (widget.availability.isEmpty) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -453,7 +427,7 @@ class _SlotPanel extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              "No $label slots available\nfor this day",
+              "No ${widget.label} slots available\nfor this day",
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontFamily: "PoppinsRegular",
@@ -470,8 +444,10 @@ class _SlotPanel extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
         children: [
-          if (clinicAddress != null && clinicAddress!.isNotEmpty) ...[
+          if (widget.clinicAddress != null &&
+              widget.clinicAddress!.isNotEmpty) ...[
             Row(
               children: [
                 const Icon(
@@ -482,7 +458,7 @@ class _SlotPanel extends StatelessWidget {
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
-                    clinicAddress!,
+                    widget.clinicAddress!,
                     style: const TextStyle(
                       fontFamily: "PoppinsRegular",
                       fontSize: 12,
@@ -492,20 +468,9 @@ class _SlotPanel extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
           ],
-          if (sessionDuration != null)
-            Text(
-              "Session: ${sessionDuration}min per slot",
-              style: const TextStyle(
-                fontFamily: "PoppinsRegular",
-                fontSize: 12,
-                color: Color(inactiveColor),
-              ),
-            ),
-          const SizedBox(height: 12),
           const Text(
-            "Available Slots",
+            "Select Day and Time",
             style: TextStyle(
               fontFamily: "PoppinsRegular",
               color: Color(primaryColor),
@@ -514,17 +479,20 @@ class _SlotPanel extends StatelessWidget {
               letterSpacing: -0.3,
             ),
           ),
-          const SizedBox(height: 12),
           Wrap(
             spacing: 10,
             runSpacing: 10,
-            children: availability.map((slot) {
-              final isBooked = bookedSlots.contains(slot);
-              final isSelected = selectedSlot == slot;
-              final displayTime = formatMinutes(_keyToMinutes(slot));
+            children: widget.availability.map((slot) {
+              final isDisabled = _isSlotDisabled(slot);
+              final slotKey = '${slot.startTime}:${slot.endTime}';
+              final isSelected = widget.selectedSlot == slotKey;
 
               return GestureDetector(
-                onTap: isBooked ? null : () => onSlotSelected(slot),
+                onTap: isDisabled
+                    ? null
+                    : () {
+                        widget.onSlotSelected(slotKey);
+                      },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
                   padding: const EdgeInsets.symmetric(
@@ -532,14 +500,14 @@ class _SlotPanel extends StatelessWidget {
                     vertical: 9,
                   ),
                   decoration: BoxDecoration(
-                    color: isBooked
+                    color: isDisabled
                         ? const Color(0xFFF0F0F0)
                         : isSelected
                         ? const Color(secondaryColor)
                         : const Color(secondaryColor).withAlpha(20),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: isBooked
+                      color: isDisabled
                           ? const Color(inactiveColor).withAlpha(60)
                           : isSelected
                           ? const Color(secondaryColor)
@@ -550,25 +518,35 @@ class _SlotPanel extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        displayTime,
+                        slot.startTime,
                         style: TextStyle(
                           fontFamily: "PoppinsRegular",
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
-                          color: isBooked
+                          color: isDisabled
                               ? const Color(inactiveColor)
                               : isSelected
                               ? Colors.white
                               : const Color(primaryColor),
-                          decoration: isBooked
+                          decoration: slot.booked
                               ? TextDecoration.lineThrough
                               : null,
                         ),
                       ),
-                      if (isBooked) ...[
+                      if (slot.booked) ...[
                         const SizedBox(width: 4),
                         Icon(
                           Icons.block_rounded,
+                          size: 12,
+                          color: isDisabled
+                              ? const Color(inactiveColor).withAlpha(180)
+                              : Colors.white70,
+                        ),
+                      ],
+                      if (isDisabled && !slot.booked) ...[
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.lock_clock_rounded,
                           size: 12,
                           color: const Color(inactiveColor).withAlpha(180),
                         ),
@@ -596,20 +574,28 @@ class _SlotPanel extends StatelessWidget {
                 "Booked",
                 style: TextStyle(fontSize: 11, color: Color(inactiveColor)),
               ),
+              const SizedBox(width: 16),
+              Icon(
+                Icons.lock_clock_rounded,
+                size: 10,
+                color: const Color(inactiveColor),
+              ),
+              const SizedBox(width: 4),
+              const Text(
+                "Soon",
+                style: TextStyle(fontSize: 11, color: Color(inactiveColor)),
+              ),
             ],
           ),
-          const SizedBox(height: 24),
-          if (selectedSlot != null)
-            _buildSelectedSlotCard(formatMinutes(_keyToMinutes(selectedSlot!))),
-          const SizedBox(height: 16),
+          if (widget.selectedSlot != null)
+            _buildSelectedSlotCard(widget.selectedSlot!),
           _buildBookButton(),
-          const SizedBox(height: 24),
         ],
       ),
     );
   }
 
-  Widget _buildSelectedSlotCard(String displayTime) {
+  Widget _buildSelectedSlotCard(String slotKey) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -627,7 +613,7 @@ class _SlotPanel extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            "Selected: $displayTime",
+            "Selected: $slotKey",
             style: const TextStyle(
               fontFamily: "PoppinsRegular",
               fontSize: 14,
@@ -641,11 +627,11 @@ class _SlotPanel extends StatelessWidget {
   }
 
   Widget _buildBookButton() {
-    final canBook = selectedSlot != null && !isBooking;
+    final canBook = widget.selectedSlot != null && widget.onBook != null;
     return SizedBox(
       width: double.infinity,
       child: FilledButton(
-        onPressed: canBook ? onBook : null,
+        onPressed: canBook ? widget.onBook : null,
         style: FilledButton.styleFrom(
           foregroundColor: Colors.white,
           backgroundColor: const Color(secondaryColor),
@@ -656,13 +642,9 @@ class _SlotPanel extends StatelessWidget {
           ),
           minimumSize: const Size(0, 50),
         ),
-        child: Text(
-          isBooking
-              ? "Booking..."
-              : selectedSlot == null
-              ? "Select a Slot to Book"
-              : "Book Appointment",
-          style: const TextStyle(
+        child: const Text(
+          "Book Appointment",
+          style: TextStyle(
             fontFamily: "PoppinsRegular",
             fontSize: 16,
             fontWeight: FontWeight.w600,

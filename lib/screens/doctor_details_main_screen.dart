@@ -81,6 +81,7 @@ class _DoctorDetailsMainScreenState extends State<DoctorDetailsMainScreen> {
                         DoctorAvailabilityScreen(
                           doctorId: widget.doctorId,
                           isLoading: isLoading,
+                          doctorFee: _cachedDoctor?.basicDetails.fees,
                         ),
                         DoctorReviewScreen(
                           reviews: _cachedDoctor?.reviews,

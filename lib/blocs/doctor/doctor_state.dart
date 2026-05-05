@@ -32,22 +32,12 @@ class DoctorError extends DoctorState {
 class DoctorAvailabilityLoading extends DoctorState {}
 
 class DoctorAvailabilityLoaded extends DoctorState {
-  final DoctorAvailabilityModel availability;
+  final List<DoctorAvailabilityModel> doctorAvailability;
 
-  /// "HH:mm" strings (24-hour) of already-booked start times for [selectedDate].
-  final List<String> bookedSlots;
-
-  /// The date for which [bookedSlots] was fetched.
-  final DateTime selectedDate;
-
-  const DoctorAvailabilityLoaded({
-    required this.availability,
-    required this.bookedSlots,
-    required this.selectedDate,
-  });
+  const DoctorAvailabilityLoaded({required this.doctorAvailability});
 
   @override
-  List<Object?> get props => [availability, bookedSlots, selectedDate];
+  List<Object?> get props => [doctorAvailability];
 }
 
 class DoctorAvailabilityError extends DoctorState {

@@ -74,6 +74,9 @@ class UserService {
         headers: await headersWithToken(),
       );
       final jsonBody = jsonDecode(response.body);
+      debugPrint(
+        "doctor profile response : ${DoctorProfileResponseModel.fromJson(jsonBody).toString()}",
+      );
       if (response.statusCode == 200) {
         final doctorProfileResponse = DoctorProfileResponseModel.fromJson(
           jsonBody,
@@ -89,7 +92,9 @@ class UserService {
 
   /// Fetches the doctor's weekly availability schedule.
   /// Endpoint: GET api/user/doctors/{doctorId}/availability
-  Future<DoctorAvailabilityModel> getDoctorAvailability(int doctorId) async {
+  Future<List<DoctorAvailabilityModel>> getDoctorAvailability(
+    int doctorId,
+  ) async {
     try {
       final http.Response response = await http
           .get(
@@ -98,43 +103,18 @@ class UserService {
           )
           .timeout(requestTimeoutDuration, onTimeout: timeoutMessage);
       final jsonBody = jsonDecode(response.body);
+      debugPrint(
+        "doctor availablility response : ${response.statusCode} $jsonBody",
+      );
       if (response.statusCode == 200) {
-        return DoctorAvailabilityModel.fromJson(jsonBody);
+        return (jsonBody as List)
+            .map((timeSlot) => DoctorAvailabilityModel.fromJson(timeSlot))
+            .toList();
       } else {
         throw jsonBody.toString();
       }
     } catch (e) {
       rethrow;
-    }
-  }
-
-  /// Fetches already-booked appointment start times for a doctor.
-  /// Returns a list of "HH:mm" strings (24-hour) representing booked slots.
-  /// Endpoint: GET api/user/doctors/{doctorId}/booked-slots?date=YYYY-MM-DD
-  Future<List<String>> getBookedSlots(int doctorId, DateTime date) async {
-    try {
-      final dateStr =
-          "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
-      final http.Response response = await http
-          .get(
-            Uri.parse(
-              "$userBaseUrl/doctors/$doctorId/booked-slots?date=$dateStr",
-            ),
-            headers: await headersWithToken(),
-          )
-          .timeout(requestTimeoutDuration, onTimeout: timeoutMessage);
-      if (response.statusCode == 200) {
-        final List<dynamic> jsonBody = jsonDecode(response.body);
-        return jsonBody.map((e) => e.toString()).toList();
-      } else {
-        // Return empty list instead of throwing — booked slots
-        // are best-effort; UI should still show available slots.
-        debugPrint("getBookedSlots failed: ${response.body}");
-        return [];
-      }
-    } catch (e) {
-      debugPrint("getBookedSlots error: $e");
-      return [];
     }
   }
 }

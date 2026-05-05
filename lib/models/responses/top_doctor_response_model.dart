@@ -45,6 +45,7 @@ class TopDoctorResponseModel {
 }
 
 class TopDoctorModel {
+  final int doctorId;
   final String doctorName;
   final String specialty;
   final int rating;
@@ -54,6 +55,7 @@ class TopDoctorModel {
   final String profilePic;
 
   TopDoctorModel({
+    required this.doctorId,
     required this.doctorName,
     required this.specialty,
     required this.rating,
@@ -65,6 +67,7 @@ class TopDoctorModel {
 
   factory TopDoctorModel.fromJson(Map<String, dynamic> json) {
     return TopDoctorModel(
+      doctorId: json['doctorId'],
       doctorName: json['doctorName'],
       specialty: json['specialty'],
       rating: json['rating'],

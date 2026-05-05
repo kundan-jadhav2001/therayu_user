@@ -36,22 +36,25 @@ class AppointmentService {
   Future<int> createAppointment({
     required int drId,
     required CreateAppointmentModel createAppointmentModel,
-}) async {
+  }) async {
     try {
       final int userId = await getUserId();
-      debugPrint("Create Appointment request: ${createAppointmentModel.toMap()}");
+      debugPrint(
+        "Create Appointment request: ${createAppointmentModel.toMap()}",
+      );
       final http.Response response = await http
           .post(
-            Uri.parse(
-              "$baseUserUrl/api/user/$userId/doctor/$drId/appointment",
-            ),
+            Uri.parse("$baseUserUrl/api/user/$userId/doctor/$drId/appointment"),
             headers: await headersWithToken(),
             body: jsonEncode(createAppointmentModel.toMap()),
           )
           .timeout(requestTimeoutDuration, onTimeout: timeoutMessage);
+      debugPrint(
+        "response from create appointment : ${response.statusCode} : ${response.body} ",
+      );
       if (response.statusCode == 201) {
         final int? appointmentId = jsonDecode(response.body);
-        if(appointmentId == null) {
+        if (appointmentId == null) {
           debugPrint(jsonDecode(response.body));
           throw Exception("Appointment Creation Failed!");
         } else {

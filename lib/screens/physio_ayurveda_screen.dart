@@ -304,9 +304,7 @@ class _ExploreTabState extends State<ExploreTab> {
                               department: doctor.specialty,
                               rating: doctor.rating.toDouble(),
                               imagePath: doctor.profilePic,
-                              doctorId: DoctorUtils.extractDoctorId(
-                                doctor.profilePic,
-                              ),
+                              doctorId: doctor.doctorId,
                             );
                           },
                         ),
@@ -446,7 +444,7 @@ class TopDoctorCard extends StatelessWidget {
   ImageProvider _resolveImage() {
     final url = imagePath.startsWith('http')
         ? imagePath
-        : "http://72.61.172.11:9001/$imagePath";
+        : "http://72.61.172.11:9000/$imagePath";
     return NetworkImage(url);
   }
 
@@ -571,12 +569,4 @@ Widget _loadingDoctorCard() {
       color: const Color(inactiveColor).withAlpha(40),
     ),
   );
-}
-
-class DoctorUtils {
-  static int extractDoctorId(String profilePic) {
-    final parts = profilePic.split('/');
-    debugPrint("extracting doctor id from profile pic link : ${parts[1]}");
-    return parts.length > 1 ? int.parse(parts[4]) : 0;
-  }
 }

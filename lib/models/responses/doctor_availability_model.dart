@@ -1,118 +1,125 @@
 import 'package:equatable/equatable.dart';
 
 class DoctorAvailabilityModel extends Equatable {
-  final String primaryAddress;
-  final List<DayAvailabilityModel> availability;
+  final int? timeSlotId;
+  final String? dayOfWeek;
+  final String? onlineStartTime;
+  final String? onlineEndTime;
+  final int? onlineBreakDuration;
+  final int? onlineSessionDuration;
+  final String? offlineStartTime;
+  final String? offlineEndTime;
+  final String? offlineBreakDuration;
+  final String? offlineSessionDuration;
+  final String? doctorName;
+  final String? mode;
+  final String? offlineAddress;
+  final List<TimeSlot>? onlineSlots;
+  final List<TimeSlot>? offlineSlots;
 
-  DoctorAvailabilityModel({
-    required this.primaryAddress,
-    required this.availability,
+  const DoctorAvailabilityModel({
+    this.timeSlotId,
+    this.dayOfWeek,
+    this.onlineStartTime,
+    this.onlineEndTime,
+    this.onlineBreakDuration,
+    this.onlineSessionDuration,
+    this.offlineStartTime,
+    this.offlineEndTime,
+    this.offlineBreakDuration,
+    this.offlineSessionDuration,
+    this.doctorName,
+    this.mode,
+    this.offlineAddress,
+    this.onlineSlots,
+    this.offlineSlots,
   });
 
   factory DoctorAvailabilityModel.fromJson(Map<String, dynamic> json) {
     return DoctorAvailabilityModel(
-      primaryAddress: json['primary_address'] as String? ?? '',
-      availability: (json['availability'] as List? ?? [])
-          .map((e) => DayAvailabilityModel.fromJson(e as Map<String, dynamic>))
+      timeSlotId: json['timeSlotId'] as int?,
+      dayOfWeek: json['dayOfWeek'] as String?,
+      onlineStartTime: json['onlineStartTime'] as String?,
+      onlineEndTime: json['onlineEndTime'] as String?,
+      onlineBreakDuration: json['onlineBreakDuration'] as int?,
+      onlineSessionDuration: json['onlineSessionDuration'] as int?,
+      offlineStartTime: json['offlineStartTime'] as String?,
+      offlineEndTime: json['offlineEndTime'] as String?,
+      offlineBreakDuration: json['offlineBreakDuration'] as String?,
+      offlineSessionDuration: json['offlineSessionDuration'] as String?,
+      doctorName: json['doctorName'] as String?,
+      mode: json['mode'] as String?,
+      offlineAddress: json['offlineAddress'] as String?,
+      // Mapping the List of JSON objects to a List of TimeSlot objects
+      onlineSlots: (json['onlineSlots'] as List<dynamic>?)
+          ?.map((e) => TimeSlot.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      offlineSlots: (json['offlineSlots'] as List<dynamic>?)
+          ?.map((e) => TimeSlot.fromJson(e as Map<String, dynamic>))
           .toList(),
     );
   }
 
-  @override
-  List<Object?> get props => [primaryAddress, availability];
-}
-
-class DayAvailabilityModel extends Equatable {
-  final String dayOfWeek;
-  final OnlineAvailability? online;
-  final OfflineAvailability? offline;
-
-  DayAvailabilityModel({required this.dayOfWeek, this.online, this.offline});
-
-  factory DayAvailabilityModel.fromJson(Map<String, dynamic> json) {
-    return DayAvailabilityModel(
-      dayOfWeek: json['dayOfWeek'] as String,
-      online: json['online'] != null
-          ? OnlineAvailability.fromJson(json['online'] as Map<String, dynamic>)
-          : null,
-      offline: json['offline'] != null
-          ? OfflineAvailability.fromJson(
-              json['offline'] as Map<String, dynamic>,
-            )
-          : null,
-    );
+  Map<String, dynamic> toJson() {
+    return {
+      'timeSlotId': timeSlotId,
+      'dayOfWeek': dayOfWeek,
+      'onlineStartTime': onlineStartTime,
+      'onlineEndTime': onlineEndTime,
+      'onlineBreakDuration': onlineBreakDuration,
+      'onlineSessionDuration': onlineSessionDuration,
+      'offlineStartTime': offlineStartTime,
+      'offlineEndTime': offlineEndTime,
+      'offlineBreakDuration': offlineBreakDuration,
+      'offlineSessionDuration': offlineSessionDuration,
+      'doctorName': doctorName,
+      'mode': mode,
+      'offlineAddress': offlineAddress,
+      // Converting the List of objects back to a List of JSON maps
+      'onlineSlots': onlineSlots?.map((e) => e.toJson()).toList(),
+      'offlineSlots': offlineSlots?.map((e) => e.toJson()).toList(),
+    };
   }
 
   @override
-  List<Object?> get props => [dayOfWeek, online, offline];
+  List<Object?> get props => [timeSlotId];
 }
 
-class OnlineAvailability extends Equatable {
+class TimeSlot extends Equatable {
   final String startTime;
   final String endTime;
-  final int sessionDuration;
-  final int breakDuration;
+  final bool booked;
+  final bool active;
+  final bool holiday;
 
-  OnlineAvailability({
+  const TimeSlot({
     required this.startTime,
     required this.endTime,
-    required this.sessionDuration,
-    required this.breakDuration,
+    required this.booked,
+    required this.active,
+    required this.holiday,
   });
 
-  int get slotDuration => sessionDuration + breakDuration;
-
-  factory OnlineAvailability.fromJson(Map<String, dynamic> json) {
-    return OnlineAvailability(
+  factory TimeSlot.fromJson(Map<String, dynamic> json) {
+    return TimeSlot(
       startTime: json['startTime'] as String,
       endTime: json['endTime'] as String,
-      sessionDuration: json['sessionDuration'] as int,
-      breakDuration: json['breakDuration'] as int,
+      booked: json['booked'] as bool,
+      active: json['active'] as bool,
+      holiday: json['holiday'] as bool,
     );
   }
 
-  @override
-  List<Object?> get props => [
-    startTime,
-    endTime,
-    sessionDuration,
-    breakDuration,
-  ];
-}
-
-class OfflineAvailability extends Equatable {
-  final String startTime;
-  final String endTime;
-  final int sessionDuration;
-  final int breakDuration;
-  final String? clinicAddress;
-
-  OfflineAvailability({
-    required this.startTime,
-    required this.endTime,
-    required this.sessionDuration,
-    required this.breakDuration,
-    this.clinicAddress,
-  });
-
-  int get slotDuration => sessionDuration + breakDuration;
-
-  factory OfflineAvailability.fromJson(Map<String, dynamic> json) {
-    return OfflineAvailability(
-      startTime: json['startTime'] as String,
-      endTime: json['endTime'] as String,
-      sessionDuration: json['sessionDuration'] as int,
-      breakDuration: json['breakDuration'] as int,
-      clinicAddress: json['clinicAddress'] as String?,
-    );
+  Map<String, dynamic> toJson() {
+    return {
+      'startTime': startTime,
+      'endTime': endTime,
+      'booked': booked,
+      'active': active,
+      'holiday': holiday,
+    };
   }
 
   @override
-  List<Object?> get props => [
-    startTime,
-    endTime,
-    sessionDuration,
-    breakDuration,
-    clinicAddress,
-  ];
+  List<Object?> get props => [startTime, endTime, booked, active, holiday];
 }

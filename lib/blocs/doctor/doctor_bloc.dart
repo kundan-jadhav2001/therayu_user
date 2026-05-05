@@ -34,21 +34,14 @@ class DoctorBloc extends Bloc<DoctorEvent, DoctorState> {
     emit(DoctorAvailabilityLoading());
     try {
       // Fetch availability schedule and booked slots in parallel.
-      final results = await Future.wait([
-        userService.getDoctorAvailability(event.doctorId),
-        userService.getBookedSlots(event.doctorId, event.selectedDate),
-      ]);
+      final doctorAvailability = await userService.getDoctorAvailability(
+        event.doctorId,
+      );
       debugPrint(
-        "Response from load doctor availability : ${results[0].toString()}",
+        "Response from load doctor availability : ${doctorAvailability.toString()}",
       );
 
-      emit(
-        DoctorAvailabilityLoaded(
-          availability: results[0] as dynamic,
-          bookedSlots: results[1] as List<String>,
-          selectedDate: event.selectedDate,
-        ),
-      );
+      emit(DoctorAvailabilityLoaded(doctorAvailability: doctorAvailability));
     } catch (e) {
       emit(DoctorAvailabilityError(e.toString()));
     }
