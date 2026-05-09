@@ -48,7 +48,7 @@ class MyApp extends StatelessWidget {
       theme: AppConstant.themeData,
       initialRoute: '/',
       routes: {
-        '/': (context) => LabSearchBar(),
+        '/': (context) => LabAndScansScreen(),
         'login': (context) => const Login(),
         'signup': (context) => const Signup(),
         'verify_otp': (context) => const VerifyOtpScreen(),
