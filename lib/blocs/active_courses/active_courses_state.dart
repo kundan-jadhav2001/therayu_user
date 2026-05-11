@@ -1,54 +1,41 @@
-import 'package:equatable/equatable.dart';
-import 'package:therayu_user/models/course_model.dart';
+// lib/blocs/active_courses/active_courses_state.dart
 
-class ActiveCoursesState extends Equatable {
-  final List<CourseModel> activeCourses;
-  final List<CourseModel> pastCourses;
+import 'package:therayu_user/models/yoga_models.dart';
 
+class ActiveCoursesState {
   final bool isActiveCourseLoading;
   final bool isPastCoursesLoading;
+
+  final List<UserOngoingSessionModel> activeCourses;
+  final List<UserPastSessionModel> pastCourses;
 
   final String? activeCoursesError;
   final String? pastCoursesError;
 
-
-
   const ActiveCoursesState({
-    this.activeCourses = const [],
-    this.pastCourses = const [],
     this.isActiveCourseLoading = false,
     this.isPastCoursesLoading = false,
+    this.activeCourses = const [],
+    this.pastCourses = const [],
     this.activeCoursesError,
     this.pastCoursesError,
   });
 
   ActiveCoursesState copyWith({
-    List<CourseModel>? activeCourses,
-    List<CourseModel>? pastCourses,
-    bool?  isActiveCourseLoading,
+    bool? isActiveCourseLoading,
     bool? isPastCoursesLoading,
+    List<UserOngoingSessionModel>? activeCourses,
+    List<UserPastSessionModel>? pastCourses,
     String? activeCoursesError,
     String? pastCoursesError,
-}) {
+  }) {
     return ActiveCoursesState(
-      activeCourses: activeCourses ?? this.activeCourses,
-      pastCourses: pastCourses ?? this.pastCourses,
       isActiveCourseLoading: isActiveCourseLoading ?? this.isActiveCourseLoading,
       isPastCoursesLoading: isPastCoursesLoading ?? this.isPastCoursesLoading,
+      activeCourses: activeCourses ?? this.activeCourses,
+      pastCourses: pastCourses ?? this.pastCourses,
       activeCoursesError: activeCoursesError ?? this.activeCoursesError,
-      pastCoursesError: pastCoursesError ?? this.pastCoursesError
+      pastCoursesError: pastCoursesError ?? this.pastCoursesError,
     );
   }
-
-
-  @override
-  List<Object?> get props => [
-    activeCourses,
-    pastCourses,
-    isPastCoursesLoading,
-    isActiveCourseLoading,
-    activeCoursesError,
-    pastCoursesError,
-  ];
-
 }

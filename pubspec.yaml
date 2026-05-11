@@ -1,6 +1,6 @@
 name: therayu_user
 description: "A new Flutter project."
-publish_to: 'none'
+publish_to: "none"
 version: 1.0.0+1
 
 environment:
@@ -10,14 +10,18 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
-  flutter_svg: ^2.2.3
   flutter_bloc: ^9.1.1
+  http: ^1.6.0
+  flutter_svg: ^2.2.3
   equatable: ^2.0.7
   intl: ^0.20.2
   connectivity_plus: ^7.0.0
   flutter_secure_storage: ^10.0.0
-  http: ^1.6.0
-
+  percent_indicator: ^4.2.5
+  font_awesome_flutter: ^10.7.0
+  assets: ^0.0.2
+  google_fonts: ^8.0.2
+  image_picker: ^1.2.0
 
 dev_dependencies:
   flutter_test:
@@ -30,13 +34,40 @@ flutter:
     - assets/icons/
     - assets/fonts/
     - assets/images/
-    - assets/images/splash_screen
+    - assets/images/splash_screen/
     - assets/icons/bottom_nav_bar_icons/
     - assets/icons/instructor_profile_icons/
+    - assets/icons/user_profile_page_icons/
 
+  # For details regarding adding assets from package dependencies, see
+  # https://flutter.dev/to/asset-from-package
+
+  # To add custom fonts to your application, add a fonts section here,
+  # in this "flutter" section. Each entry in this list should have a
+  # "family" key with the font family name, and a "fonts" key with a
+  # list giving the asset and other descriptors for the font. For
+  # example:
   fonts:
-    - family: PoppinsRegular
+    - family: Roboto
       fonts:
+        - asset: assets/fonts/Roboto-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Roboto-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
+
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Light.ttf
+          weight: 300
         - asset: assets/fonts/Poppins-Regular.ttf
-
-
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
