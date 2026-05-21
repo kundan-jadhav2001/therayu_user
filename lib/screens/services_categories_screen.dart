@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'sub_catagories_screen.dart';
+
 class ServicesCategoriesScreen extends StatefulWidget {
   const ServicesCategoriesScreen({super.key});
 
@@ -55,7 +57,7 @@ class _ServicesCategoriesScreenState extends State<ServicesCategoriesScreen> {
       'bgColor': Color(0xFFE0F7FA),
     },
     {
-      'icon': Icons.water_drop,
+      'icon': Icons.monitor_heart,
       'title': 'Diabetes Tests',
       'subtitle': 'Diabetic Profile',
       'iconColor': Color(0xFFFF9800),
@@ -90,7 +92,7 @@ class _ServicesCategoriesScreenState extends State<ServicesCategoriesScreen> {
       'bgColor': Color(0xFFFFF3E0),
     },
     {
-      'icon': Icons.water_drop,
+      'icon': Icons.science,
       'title': 'Other Tests',
       'subtitle': 'Other Biochemistry',
       'iconColor': Color(0xFF4DB6AC),
@@ -172,6 +174,12 @@ class _ServicesCategoriesScreenState extends State<ServicesCategoriesScreen> {
       Color bgColor, {
         bool multiline = false,
       }) {
+    // FontAwesome icons have a different fontFamily — detect and render accordingly
+    final bool isFaIcon = icon.fontFamily == 'FontAwesomeSolid' ||
+        icon.fontFamily == 'FontAwesomeRegular' ||
+        icon.fontFamily == 'FontAwesomeBrands' ||
+        icon.fontPackage == 'font_awesome_flutter';
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
@@ -182,14 +190,12 @@ class _ServicesCategoriesScreenState extends State<ServicesCategoriesScreen> {
           width: 1,
         ),
         boxShadow: [
-          // Ambient shadow — wide and soft, very low opacity
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
             blurRadius: 12,
             spreadRadius: 0,
             offset: const Offset(0, 4),
           ),
-          // Key shadow — sharper, slightly stronger directly below
           BoxShadow(
             color: Colors.black.withOpacity(0.07),
             blurRadius: 4,
@@ -207,7 +213,11 @@ class _ServicesCategoriesScreenState extends State<ServicesCategoriesScreen> {
               color: bgColor,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, color: iconColor, size: 22),
+            child: Center(
+              child: isFaIcon
+                  ? FaIcon(icon, color: iconColor, size: 20)
+                  : Icon(icon, color: iconColor, size: 22),
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -337,12 +347,25 @@ class _ServicesCategoriesScreenState extends State<ServicesCategoriesScreen> {
                 mainAxisSpacing: 14,
                 childAspectRatio: 2.7,
                 children: labTests.map((test) {
-                  return _buildCategoryItem(
-                    test['icon'],
-                    test['title'],
-                    test['subtitle'],
-                    test['iconColor'],
-                    test['bgColor'],
+                  return GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => SubCatagoriesScreen(
+                            categoryTitle: test['title'],
+                            categorySubtitle: test['subtitle'],
+                          ),
+                        ),
+                      );
+                    },
+                    child: _buildCategoryItem(
+                      test['icon'],
+                      test['title'],
+                      test['subtitle'],
+                      test['iconColor'],
+                      test['bgColor'],
+                    ),
                   );
                 }).toList(),
               ),

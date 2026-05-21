@@ -14,10 +14,9 @@ import 'blocs/schedule/schedule_bloc.dart';
 import 'blocs/schedule/schedule_event.dart';
 import 'screens/book_appointment_screen.dart';
 import 'screens/bottom_nav_bar.dart';
-
+import 'package:therayu_user/screens/sub_catagories_screen.dart';
 import 'screens/yoga_main_components/course_details_screen.dart';
 import 'screens/yoga_main_screen.dart';
-import 'package:therayu_user/screens/services_categories_screen.dart';
 import 'screens/feedback_page.dart';
 import 'screens/about_app_page.dart';
 
@@ -50,6 +49,15 @@ class MyApp extends StatelessWidget {
       initialRoute: '/',
       routes: {
         '/': (context) => ServicesCategoriesScreen(),
+        'sub_catagories':(context){
+          final args=ModalRoute.of(context)!.settings.arguments
+              as Map<String,String>;
+          return SubCatagoriesScreen(
+              categoryTitle:args['categoryTitle']!,
+              categorySubtitle: args['categorySubtitle']!
+          );
+        },
+
         'login': (context) => const Login(),
         'signup': (context) => const Signup(),
         'verify_otp': (context) => const VerifyOtpScreen(),
