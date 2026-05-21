@@ -6,6 +6,7 @@ import 'package:therayu_user/auth/verify_otp.dart';
 import 'package:therayu_user/screens/help_center_page.dart';
 import 'package:therayu_user/screens/instructor_profile_screen.dart';
 import 'package:therayu_user/screens/pill_list_screen.dart';
+import 'package:therayu_user/screens/services_categories_screen.dart';
 import 'package:therayu_user/screens/user_profile_main_screen.dart';
 import 'package:therayu_user/screens/patient_profile_screen/patient_profile_screen.dart';
 import 'package:therayu_user/utils/constants.dart';
@@ -16,7 +17,7 @@ import 'screens/bottom_nav_bar.dart';
 
 import 'screens/yoga_main_components/course_details_screen.dart';
 import 'screens/yoga_main_screen.dart';
-import 'package:therayu_user/screens/lab_and_scans_screen.dart';
+import 'package:therayu_user/screens/services_categories_screen.dart';
 import 'screens/feedback_page.dart';
 import 'screens/about_app_page.dart';
 
@@ -48,7 +49,7 @@ class MyApp extends StatelessWidget {
       theme: AppConstant.themeData,
       initialRoute: '/',
       routes: {
-        '/': (context) => LabAndScansScreen(),
+        '/': (context) => ServicesCategoriesScreen(),
         'login': (context) => const Login(),
         'signup': (context) => const Signup(),
         'verify_otp': (context) => const VerifyOtpScreen(),
