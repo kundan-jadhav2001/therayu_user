@@ -13,13 +13,13 @@ class AppConstant {
       labelColor: const Color(primaryColor),
       unselectedLabelColor: const Color(0xFF475569),
       labelStyle: const TextStyle(
-        fontFamily: 'PoppinsRegular',
+        fontFamily: 'Poppins',
         fontSize: 14,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.06,
       ),
       unselectedLabelStyle: const TextStyle(
-        fontFamily: 'PoppinsRegular',
+        fontFamily: 'Poppins',
         fontSize: 14,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.06,

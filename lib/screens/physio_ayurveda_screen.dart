@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:therayu_user/screens/doctor_details_main_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:therayu_user/blocs/top_doctor/top_doctor_bloc.dart';
+import 'package:therayu_user/blocs/top_doctor/top_doctor_event.dart';
+import 'package:therayu_user/blocs/top_doctor/top_doctor_state.dart';
 import 'package:therayu_user/utils/colors.dart';
 import 'physio_ayurved_components/treatment_tab.dart';
 
@@ -8,51 +11,53 @@ class PhysioAyurvedaScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          leading: const Icon(Icons.arrow_back, size: 22),
-          title: const Text(
-            "Physio and Ayurved",
-            style: TextStyle(
-              fontFamily: "PoppinsRegular",
-              color: Color(primaryColor),
-              fontWeight: FontWeight.w700,
-              fontSize: 16,
-              letterSpacing: -0.32,
-            ),
-          ),
-          actions: const [
-            Padding(
-              padding: EdgeInsets.only(right: 16),
-              child: Icon(Icons.search),
-            ),
-          ],
-          bottom: const TabBar(
-            tabs: [
-              Tab(
-                child: Text(
-                  "Explore",
-                  style: TextStyle(
-                    fontFamily: 'PoppinsRegular',
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+    return BlocProvider(
+      create: (_) => TopDoctorBloc()..add(LoadTopDoctor()),
+      child: DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text(
+              "Physio and Ayurveda",
+              style: TextStyle(
+                fontFamily: "Poppins",
+                color: Color(primaryColor),
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
+                letterSpacing: -0.32,
               ),
-              Tab(
-                child: Text(
-                  "Treatment",
-                  style: TextStyle(
-                    fontFamily: 'PoppinsRegular',
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+            ),
+            actions: const [
+              Padding(
+                padding: EdgeInsets.only(right: 16),
+                child: Icon(Icons.search),
               ),
             ],
+            bottom: const TabBar(
+              tabs: [
+                Tab(
+                  child: Text(
+                    "Explore",
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Tab(
+                  child: Text(
+                    "Treatment",
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
+          body: const TabBarView(children: [ExploreTab(), TreatmentTab()]),
         ),
-        body: const TabBarView(children: [ExploreTab(), TreatmentTab()]),
       ),
     );
   }
@@ -60,204 +65,259 @@ class PhysioAyurvedaScreen extends StatelessWidget {
 
 // ================= EXPLORE TAB =================
 
-class ExploreTab extends StatelessWidget {
+class ExploreTab extends StatefulWidget {
   const ExploreTab({super.key});
 
   @override
+  State<ExploreTab> createState() => _ExploreTabState();
+}
+
+class _ExploreTabState extends State<ExploreTab> {
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  Future<void> _onRefresh() async {
+    // Trigger the TopDoctorBloc to load data again
+    context.read<TopDoctorBloc>().add(LoadTopDoctor());
+
+    // Wait a bit for the data to load
+    await Future.delayed(const Duration(milliseconds: 500));
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ---------------- Physiotherapy ----------------
-          _sectionHeader("Physiotherapy"),
-          const SizedBox(height: 12),
+    return RefreshIndicator(
+      onRefresh: _onRefresh,
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ---------------- Physiotherapy ----------------
+            _sectionHeader("Physiotherapy"),
+            const SizedBox(height: 12),
 
-          Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: CategoryListCard(
-                      imagePath: "assets/images/bones.png",
-                      title: "Orthopedic",
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                const DoctorListScreen(category: "Orthopedic"),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: CategoryListCard(
-                      imagePath: "assets/images/bones.png",
-                      title: "Neurological",
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const DoctorListScreen(
-                              category: "Neurological",
+            Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: CategoryListCard(
+                        imagePath: "assets/images/bones.png",
+                        title: "Orthopedic",
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const DoctorListScreen(
+                                category: "Orthopedic",
+                              ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: CategoryListCard(
-                      imagePath: "assets/images/bones.png",
-                      title: "Pediatric",
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                const DoctorListScreen(category: "Pediatric"),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: CategoryListCard(
-                      imagePath: "assets/images/bones.png",
-                      title: "Sports",
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                const DoctorListScreen(category: "Sports"),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 24),
-
-          // ---------------- Ayurveda ----------------
-          _sectionHeader("Ayurveda"),
-          const SizedBox(height: 12),
-
-          Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: CategoryListCard(
-                      imagePath: "assets/images/bones.png",
-                      title: "Panchkarma",
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                const DoctorListScreen(category: "Panchkarma"),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: CategoryListCard(
-                      imagePath: "assets/images/bones.png",
-                      title: "Shalakyatantra",
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const DoctorListScreen(
-                              category: "Shalakyatantra",
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: CategoryListCard(
+                        imagePath: "assets/images/bones.png",
+                        title: "Neurological",
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const DoctorListScreen(
+                                category: "Neurological",
+                              ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              // Row 1
-              Row(
-                children: [
-                  Expanded(
-                    child: CategoryListCard(
-                      imagePath: "assets/images/bones.png",
-                      title: "Balroga",
-                      onTap: () {},
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: CategoryListCard(
+                        imagePath: "assets/images/bones.png",
+                        title: "Pediatric",
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  const DoctorListScreen(category: "Pediatric"),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: CategoryListCard(
-                      imagePath: "assets/images/bones.png",
-                      title: "Striroga",
-                      onTap: () {},
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: CategoryListCard(
+                        imagePath: "assets/images/bones.png",
+                        title: "Sports",
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  const DoctorListScreen(category: "Sports"),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
+            ),
 
-              const SizedBox(height: 12),
+            const SizedBox(height: 24),
 
-              // Row 2 (Manasik Rog BELOW)
-              Row(
-                children: [
-                  Expanded(
-                    child: CategoryListCard(
-                      imagePath: "assets/images/bones.png",
-                      title: "Manasik rog",
-                      onTap: () {},
+            // ---------------- Ayurveda ----------------
+            _sectionHeader("Ayurveda"),
+            const SizedBox(height: 12),
+
+            Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: CategoryListCard(
+                        imagePath: "assets/images/bones.png",
+                        title: "Panchkarma",
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const DoctorListScreen(
+                                category: "Panchkarma",
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(child: SizedBox()),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 32),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: CategoryListCard(
+                        imagePath: "assets/images/bones.png",
+                        title: "Shalakyatantra",
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const DoctorListScreen(
+                                category: "Shalakyatantra",
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                // Row 1
+                Row(
+                  children: [
+                    Expanded(
+                      child: CategoryListCard(
+                        imagePath: "assets/images/bones.png",
+                        title: "Balroga",
+                        onTap: () {},
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: CategoryListCard(
+                        imagePath: "assets/images/bones.png",
+                        title: "Striroga",
+                        onTap: () {},
+                      ),
+                    ),
+                  ],
+                ),
 
-          _sectionHeader("Top Doctors"),
-          const SizedBox(height: 12),
+                const SizedBox(height: 12),
 
-          SizedBox(
-            height: 120,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: 4,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
-              itemBuilder: (context, index) {
-                return const TopDoctorCard(
-                  name: "Dr. John Doe",
-                  department: "Orthopedic • Physiotherapy",
-                  rating: 4.8,
-                  imagePath: "assets/images/doctor_profile_image.png",
-                );
+                // Row 2 (Manasik Rog BELOW)
+                Row(
+                  children: [
+                    Expanded(
+                      child: CategoryListCard(
+                        imagePath: "assets/images/bones.png",
+                        title: "Manasik rog",
+                        onTap: () {},
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(child: SizedBox()),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 32),
+
+            _sectionHeader("Top Doctors"),
+            BlocBuilder<TopDoctorBloc, TopDoctorState>(
+              builder: (context, state) {
+                if (state is TopDoctorLoading) {
+                  return SizedBox(
+                    height: 162,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      itemCount: 4,
+                      itemBuilder: (_, _) => _loadingDoctorCard(),
+                      separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    ),
+                  );
+                }
+                if (state is TopDoctorError) {
+                  return Center(child: Text(state.message));
+                }
+                if (state is TopDoctorLoaded) {
+                  if (state.topDoctorResponse.content.isEmpty) {
+                    return Center(child: Text("No Top Doctor yet!"));
+                  }
+                  return Column(
+                    children: [
+                      SizedBox(
+                        height: 170,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: state.topDoctorResponse.content.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 12),
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          itemBuilder: (context, index) {
+                            final doctor =
+                                state.topDoctorResponse.content[index];
+                            return TopDoctorCard(
+                              name: doctor.doctorName,
+                              department: doctor.specialty,
+                              rating: doctor.rating.toDouble(),
+                              imagePath: doctor.profilePic,
+                              doctorId: doctor.doctorId,
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  );
+                }
+                return SizedBox.shrink();
               },
             ),
-          ),
-          const SizedBox(height: 32),
-        ],
+            const SizedBox(height: 32),
+          ],
+        ),
       ),
     );
   }
@@ -269,7 +329,7 @@ class ExploreTab extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            fontFamily: 'PoppinsRegular',
+            fontFamily: 'Poppins',
             fontSize: 18,
             fontWeight: FontWeight.w600,
           ),
@@ -308,8 +368,9 @@ class CategoryListCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
-              blurRadius: 10,
+              color: Color(0xFF000000).withAlpha(23),
+              blurRadius: 18,
+              spreadRadius: 0,
               offset: const Offset(0, 4),
             ),
           ],
@@ -322,10 +383,11 @@ class CategoryListCard extends StatelessWidget {
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'PoppinsRegular',
-                  fontSize: 15,
+                  fontFamily: 'Poppins',
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: Colors.black,
+                  color: Color(primaryColor),
+                  letterSpacing: -0.32,
                 ),
               ),
             ),
@@ -368,6 +430,7 @@ class TopDoctorCard extends StatelessWidget {
   final String department;
   final double rating;
   final String imagePath;
+  final int doctorId;
 
   const TopDoctorCard({
     super.key,
@@ -375,27 +438,35 @@ class TopDoctorCard extends StatelessWidget {
     required this.department,
     required this.rating,
     required this.imagePath,
+    required this.doctorId,
   });
+
+  ImageProvider _resolveImage() {
+    final url = imagePath.startsWith('http')
+        ? imagePath
+        : "http://72.61.172.11:9000/$imagePath";
+    return NetworkImage(url);
+  }
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => Navigator.push(
+      onTap: () => Navigator.of(
         context,
-        MaterialPageRoute(builder: (context) => DoctorDetailsMainScreen()),
-      ),
-      borderRadius: BorderRadius.circular(12),
+      ).pushNamed('doctor_details', arguments: doctorId),
+      borderRadius: BorderRadius.circular(8),
       child: Container(
-        width: 111,
-        height: 109,
-        padding: const EdgeInsets.all(10),
+        width: 130,
+        height: 130,
+        padding: const EdgeInsets.only(top: 10, left: 7),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
-              blurRadius: 10,
+              color: Color(0xFF000000).withAlpha(23),
+              blurRadius: 18,
+              spreadRadius: 0,
               offset: const Offset(0, 4),
             ),
           ],
@@ -408,48 +479,63 @@ class TopDoctorCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 CircleAvatar(
-                  radius: 18,
-                  backgroundImage: AssetImage(imagePath),
+                  radius: 20,
+                  backgroundImage: _resolveImage(),
+                  onBackgroundImageError: (exception, stackTrace) {
+                    debugPrint("Error fetching image : $exception");
+                  },
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2FB7B2),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: const [
-                      Icon(Icons.star, size: 12, color: Colors.orange),
-                      SizedBox(width: 2),
-                      Text(
-                        "4.8",
-                        style: TextStyle(
-                          fontFamily: 'PoppinsRegular',
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                // show rating only if it is greater than 0
+                rating == 0
+                    ? SizedBox()
+                    : Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2FB7B2),
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(14),
+                            bottomLeft: Radius.circular(14),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.star,
+                              size: 12,
+                              color: Colors.orange,
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              rating.toString(),
+                              style: const TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
               ],
             ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
 
             // Doctor Name
             Text(
-              name,
+              "Dr. $name",
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontFamily: 'PoppinsRegular',
+                fontFamily: 'Poppins',
                 fontSize: 13,
-                fontWeight: FontWeight.w600,
+                color: Color(primaryColor),
+                fontWeight: FontWeight.w400,
+                letterSpacing: -0.32,
               ),
             ),
 
@@ -458,12 +544,13 @@ class TopDoctorCard extends StatelessWidget {
             // Department
             Text(
               department,
-              maxLines: 2,
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontFamily: 'PoppinsRegular',
-                fontSize: 11,
-                color: Colors.grey,
+                fontFamily: 'Roboto',
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+                color: Color(0xFF939393),
               ),
             ),
           ],
@@ -471,4 +558,15 @@ class TopDoctorCard extends StatelessWidget {
       ),
     );
   }
+}
+
+Widget _loadingDoctorCard() {
+  return Container(
+    width: 130,
+    height: 130,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(8),
+      color: const Color(inactiveColor).withAlpha(40),
+    ),
+  );
 }
