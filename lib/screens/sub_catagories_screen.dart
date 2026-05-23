@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'diagnostic_centers_screen.dart';
 
 class SubCatagoriesScreen extends StatefulWidget {
   final String categoryTitle;   // e.g. "Blood Test"
@@ -273,7 +274,21 @@ class _SubCatagoriesScreenState extends State<SubCatagoriesScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: labSubTests.length,
               itemBuilder: (context, index) {
-                return _buildTestCard(labSubTests[index]);
+                return GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => DiagnosticCentersScreen(
+                          categoryTitle: widget.categoryTitle,
+                          categorySubtitle: widget.categorySubtitle,
+                          testName: labSubTests[index]['name']!,
+                        ),
+                      ),
+                    );
+                  },
+                  child: _buildTestCard(labSubTests[index]),
+                );
               },
             ),
           ),

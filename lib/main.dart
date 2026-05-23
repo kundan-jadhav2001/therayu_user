@@ -19,7 +19,7 @@ import 'screens/yoga_main_components/course_details_screen.dart';
 import 'screens/yoga_main_screen.dart';
 import 'screens/feedback_page.dart';
 import 'screens/about_app_page.dart';
-
+import 'package:therayu_user/screens/diagnostic_centers_screen.dart';
 
 void main() {
   runApp(
@@ -57,7 +57,15 @@ class MyApp extends StatelessWidget {
               categorySubtitle: args['categorySubtitle']!
           );
         },
-
+        'diagnostic_centers': (context) {
+          final args = ModalRoute.of(context)!.settings.arguments
+          as Map<String, String>;
+          return DiagnosticCentersScreen(
+            categoryTitle: args['categoryTitle']!,
+            categorySubtitle: args['categorySubtitle']!,
+            testName: args['testName']!,
+          );
+        },
         'login': (context) => const Login(),
         'signup': (context) => const Signup(),
         'verify_otp': (context) => const VerifyOtpScreen(),
