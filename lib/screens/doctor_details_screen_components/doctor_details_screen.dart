@@ -7,10 +7,11 @@ import 'package:therayu_user/components/overview/education_section.dart';
 import 'package:therayu_user/components/overview/experience_section.dart';
 import 'package:therayu_user/components/overview/licensing_section.dart';
 import 'package:therayu_user/models/doctor_model.dart';
+import 'package:therayu_user/models/responses/doctor_profile_response_model.dart';
 import 'package:therayu_user/utils/colors.dart';
 
 class DoctorDetailsScreen extends StatelessWidget {
-  final DoctorModel? doctor;
+  final DoctorProfileResponseModel? doctor;
   final bool isLoading;
   const DoctorDetailsScreen({super.key, this.doctor, this.isLoading = true});
 
@@ -42,17 +43,18 @@ class DoctorDetailsScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildDoctorInfoCard(
-              patients: doctor!.noOfPatients,
-              experience: doctor!.experienceInYear,
+              patients: doctor!.patientCount,
+              experience: doctor!.experience ?? 0,
               rating: doctor!.rating,
             ),
             const SizedBox(height: 16),
-            _buildAboutDoctor(doctor!.aboutMe),
+            // _buildAboutDoctor(doctor!.aboutMe),
             const SizedBox(height: 16),
-            ExperienceSection(experiences: doctor!.experiences),
-            ClinicSection(clinics: doctor!.clinics),
-            EducationSection(educations: doctor!.educations),
-            LicensingSection(licenses: doctor!.licenses),
+            // ExperienceSection(experiences: doctor!.experiences),
+            if(doctor!.clinics.isNotEmpty)
+              ClinicSection(clinics: doctor!.clinics),
+            EducationSection(educations: doctor!.education),
+            // LicensingSection(licenses: doctor!.license),
           ],
         ),
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:therayu_user/screens/doctor_details_main_screen.dart';
 import 'package:therayu_user/screens/home_page.dart';
 import 'package:therayu_user/screens/physio_ayurveda_screen.dart';
 import 'package:therayu_user/screens/schedule_screen.dart';
@@ -93,6 +94,12 @@ class _BottomNavBarState extends State<BottomNavBar> {
             case '/':
               return MaterialPageRoute(
                 builder: (_) => const PhysioAyurvedaScreen(),
+                settings: settings,
+              );
+            case 'doctor_details':
+              final doctorId = settings.arguments as int;
+              return MaterialPageRoute(
+                builder: (_) => DoctorDetailsMainScreen(doctorId: doctorId),
                 settings: settings,
               );
             default:

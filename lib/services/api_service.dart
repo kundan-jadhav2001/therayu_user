@@ -38,7 +38,9 @@ class ApiService {
       if (response.body.isEmpty) {
         return {};
       }
-      debugPrint(response.toString());
+      debugPrint(
+        "${response.statusCode.toString()} : ${response.body.toString()}",
+      );
       return jsonDecode(response.body) as Map<String, dynamic>;
     } else {
       String errorMessage;

@@ -141,7 +141,7 @@ class UserProfileMainScreen extends StatelessWidget {
                     ),
                   )
                 : Text(
-                    name!,
+                    name ?? "",
                     style: const TextStyle(
                       color: Color(0xFFFFFFFF),
                       fontFamily: "PoppinsRegular",
@@ -167,7 +167,7 @@ class UserProfileMainScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
-                        address!.split(', ').first,
+                        address == null ? "" : address.split(', ').first,
                         style: const TextStyle(
                           color: Color(0xFF939393),
                           fontWeight: FontWeight.w400,
@@ -181,7 +181,7 @@ class UserProfileMainScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        address.split(', ').last,
+                        address == null ? "" : address.split(', ').last,
                         style: const TextStyle(
                           color: Color(0xFF939393),
                           fontWeight: FontWeight.w400,

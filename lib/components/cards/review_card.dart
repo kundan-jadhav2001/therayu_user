@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
-import 'package:therayu_user/models/review_model.dart';
+import 'package:therayu_user/models/responses/doctor_profile_response_model.dart';
 import 'package:therayu_user/utils/colors.dart';
 
 class ReviewCard extends StatelessWidget {
@@ -81,16 +81,16 @@ class ReviewCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    Text(
-                      _formatDate(review.createdAt),
-                      style: const TextStyle(
-                        fontFamily: "PoppinsRegular",
-                        color: Color(0xFF5A5A5A),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                        letterSpacing: -0.32,
-                      ),
-                    ),
+                    // Text(
+                    //   _formatDate(review.createdAt),
+                    //   style: const TextStyle(
+                    //     fontFamily: "PoppinsRegular",
+                    //     color: Color(0xFF5A5A5A),
+                    //     fontSize: 12,
+                    //     fontWeight: FontWeight.w400,
+                    //     letterSpacing: -0.32,
+                    //   ),
+                    // ),
                   ],
                 ),
                 const SizedBox(height: 4),

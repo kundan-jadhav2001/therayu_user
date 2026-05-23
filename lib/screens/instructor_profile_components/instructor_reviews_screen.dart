@@ -20,21 +20,22 @@ class InstructorReviewsScreen extends StatelessWidget {
     if (!isLoading && reviews == null) {
       return Center(child: Text("No Data Found!"));
     }
-    return _buildReviewList(reviews!);
+    return Center(child: Text("No Data Found!"));
+    // return _buildReviewList(reviews!);
   }
 
-  Widget _buildReviewList(List<ReviewModel> reviews) {
-    return ListView.builder(
-      shrinkWrap: true,
-      itemCount: reviews.length,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      itemBuilder: (context, index) {
-        final review = reviews[index];
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 16.0),
-          child: ReviewCard(review: review),
-        );
-      },
-    );
-  }
+  // Widget _buildReviewList(List<ReviewModel> reviews) {
+  //   return ListView.builder(
+  //     shrinkWrap: true,
+  //     itemCount: reviews.length,
+  //     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+  //     itemBuilder: (context, index) {
+  //       final review = reviews[index];
+  //       return Padding(
+  //         padding: const EdgeInsets.only(bottom: 16.0),
+  //         child: ReviewCard(review: review),
+  //       );
+  //     },
+  //   );
+  // }
 }
