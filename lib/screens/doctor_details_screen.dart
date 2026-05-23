@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:therayu_user/screens/cart_screen.dart';
 class DoctorDetailsScreen extends StatefulWidget {
   final String centerName;
   final String testName;
@@ -194,13 +194,13 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
         border: Border.all(color: const Color(0xFFEEEEEE), width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha:0.05),
             blurRadius: 12,
             spreadRadius: 0,
             offset: const Offset(0, 4),
           ),
           BoxShadow(
-            color: Colors.black.withOpacity(0.07),
+            color: Colors.black.withValues(alpha:0.07),
             blurRadius: 4,
             spreadRadius: 0,
             offset: const Offset(0, 2),
@@ -377,7 +377,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
                       border: Border.all(color: const Color(0xFFEEEEEE), width: 1),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
+                          color: Colors.black.withValues(alpha:0.05),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -443,13 +443,14 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
                           height: 72,
                           decoration: BoxDecoration(
                             color: const Color(0xFFE0E0E0),
-                            shape:BoxShape.circle,
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          child: ClipOval(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
                             child: Image.asset(
                               'assets/images/doctor_profile_image.png',
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Icon(
+                              errorBuilder: (_,__,___) => const Icon(
                                 Icons.person,
                                 color: Color(0xFF9E9E9E),
                                 size: 38,
@@ -471,7 +472,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
                       border: Border.all(color: const Color(0xFFEEEEEE), width: 1),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
+                          color: Colors.black.withValues(alpha: 0.05),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -582,10 +583,14 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
                             margin: const EdgeInsets.only(right: 8),
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                             decoration: BoxDecoration(
-                              color: isSelected ? const Color(0xFF4DB6AC) : const Color(0xFFE0F7F4),
+                              color: isSelected
+                                  ? const Color(0xFF4DB6AC)
+                                  : const Color(0xFFE0F7F4),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: isSelected ? const Color(0xFF4DB6AC) : const Color(0xFFB2DFDB),
+                                color: isSelected
+                                    ? const Color(0xFF4DB6AC)
+                                    : const Color(0xFFB2DFDB),
                                 width: 1,
                               ),
                             ),
@@ -595,7 +600,9 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
                                 fontFamily: 'Poppins',
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
-                                color: isSelected ? Colors.white : const Color(0xFF4DB6AC),
+                                color: isSelected
+                                    ? Colors.white
+                                    : const Color(0xFF4DB6AC),
                               ),
                             ),
                           ),
@@ -624,43 +631,57 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
 
           // ── Cart Bottom Bar ──
           if (_cartCount > 0)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              decoration: const BoxDecoration(
-                color: Color(0xFF1A1A2E),
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(16),
-                  topRight: Radius.circular(16),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    '[$_cartCount] Test Added',
-                    style: const TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
+            GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => CartScreen(
+                      cartItems: services
+                          .where((s) => s['isChecked'] == true)
+                          .toList(),
                     ),
                   ),
-                  Row(
-                    children: const [
-                      Text(
-                        'VIEW CART',
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
-                      ),
-                      SizedBox(width: 4),
-                      Icon(Icons.arrow_forward_ios, color: Colors.white, size: 14),
-                    ],
+                );
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                decoration: const BoxDecoration(
+                  color: Color(0xFF1A1A2E),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(16),
+                    topRight: Radius.circular(16),
                   ),
-                ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '[$_cartCount] Test Added',
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Row(
+                      children: const [
+                        Text(
+                          'VIEW CART',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                        SizedBox(width: 4),
+                        Icon(Icons.arrow_forward_ios, color: Colors.white, size: 14),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
         ],

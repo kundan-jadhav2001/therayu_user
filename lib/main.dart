@@ -20,7 +20,7 @@ import 'screens/yoga_main_screen.dart';
 import 'screens/feedback_page.dart';
 import 'screens/about_app_page.dart';
 import 'package:therayu_user/screens/diagnostic_centers_screen.dart';
-
+import 'package:therayu_user/screens/cart_screen.dart';
 void main() {
   runApp(
     MultiBlocProvider(
@@ -66,6 +66,7 @@ class MyApp extends StatelessWidget {
             testName: args['testName']!,
           );
         },
+        'cart':(context) =>CartScreen(cartItems:const[]),
         'login': (context) => const Login(),
         'signup': (context) => const Signup(),
         'verify_otp': (context) => const VerifyOtpScreen(),
